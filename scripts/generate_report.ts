@@ -276,7 +276,7 @@ function generateWorkflowSvg(): string {
 
     <rect x="545" y="30" width="210" height="80" rx="6" fill="#B45309"/>
     <text x="650" y="65" font-family="Times New Roman" font-size="15" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3. Optimization &amp; LCC</text>
-    <text x="650" y="88" font-family="Times New Roman" font-size="13" fill="#FEF3C7" text-anchor="middle">Ribbed Slab vs Solid Slab</text>
+    <text x="650" y="88" font-family="Times New Roman" font-size="13" fill="#FEF3C7" text-anchor="middle">Ribbed Slab vs Flat Plate</text>
 
     <rect x="40" y="150" width="715" height="75" rx="6" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
     <text x="397" y="180" font-family="Times New Roman" font-size="15" font-weight="bold" fill="#1F2937" text-anchor="middle">Integrated Deliverable: Final Submission-Ready CIVE 498 Report &amp; BOQ</text>
@@ -290,80 +290,16 @@ function generateWorkflowSvg(): string {
   </svg>`;
 }
 
-function generateSpectrumSvg(): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="300" viewBox="0 0 800 300">
-    <rect width="800" height="300" fill="#FFFFFF"/>
-    <line x1="80" y1="240" x2="740" y2="240" stroke="#374151" stroke-width="2"/>
-    <line x1="80" y1="40" x2="80" y2="260" stroke="#374151" stroke-width="2"/>
-    
-    <text x="410" y="285" font-family="Times New Roman" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle">Fundamental Period T (seconds)</text>
-    <text x="35" y="150" font-family="Times New Roman" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle" transform="rotate(-90 35 150)">Spectral Acceleration Sa (g)</text>
-
-    <text x="80" y="260" font-family="Times New Roman" font-size="12" fill="#4B5563" text-anchor="middle">0.0</text>
-    <text x="200" y="260" font-family="Times New Roman" font-size="12" fill="#4B5563" text-anchor="middle">T₀ (0.13s)</text>
-    <text x="380" y="260" font-family="Times New Roman" font-size="12" fill="#4B5563" text-anchor="middle">Ts (0.64s)</text>
-    <text x="560" y="260" font-family="Times New Roman" font-size="12" fill="#4B5563" text-anchor="middle">1.5s</text>
-    <text x="720" y="260" font-family="Times New Roman" font-size="12" fill="#4B5563" text-anchor="middle">3.0s</text>
-
-    <text x="65" y="240" font-family="Times New Roman" font-size="12" fill="#4B5563" text-anchor="end">0.00</text>
-    <text x="65" y="160" font-family="Times New Roman" font-size="12" fill="#4B5563" text-anchor="end">SDs (0.312g)</text>
-    <text x="65" y="80" font-family="Times New Roman" font-size="12" fill="#4B5563" text-anchor="end">Peak (0.48g)</text>
-
-    <path d="M 80 240 L 200 120 L 380 120 L 720 220" fill="none" stroke="#1E3A8A" stroke-width="3"/>
-    
-    <circle cx="350" cy="120" r="6" fill="#B45309"/>
-    <line x1="350" y1="120" x2="350" y2="240" stroke="#B45309" stroke-dasharray="4,4" stroke-width="2"/>
-    <text x="360" y="105" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#B45309">Building T = 0.56 s (Cs = 0.0571)</text>
-  </svg>`;
-}
-
-function generateFramingSvg(): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="280" viewBox="0 0 800 280">
-    <rect width="800" height="280" fill="#F8FAFC" rx="8"/>
-    <g stroke="#94A3B8" stroke-width="1.5">
-      <line x1="100" y1="50" x2="700" y2="50"/>
-      <line x1="100" y1="120" x2="700" y2="120"/>
-      <line x1="100" y1="190" x2="700" y2="190"/>
-
-      <line x1="100" y1="50" x2="100" y2="190"/>
-      <line x1="300" y1="50" x2="300" y2="190"/>
-      <line x1="500" y1="50" x2="500" y2="190"/>
-      <line x1="700" y1="50" x2="700" y2="190"/>
-    </g>
-    <circle cx="100" cy="50" r="8" fill="#1E3A8A"/>
-    <circle cx="300" cy="50" r="8" fill="#1E3A8A"/>
-    <circle cx="500" cy="50" r="8" fill="#1E3A8A"/>
-    <circle cx="700" cy="50" r="8" fill="#1E3A8A"/>
-
-    <circle cx="100" cy="120" r="8" fill="#0D9488"/>
-    <circle cx="300" cy="120" r="8" fill="#0D9488"/>
-    <circle cx="500" cy="120" r="8" fill="#0D9488"/>
-    <circle cx="700" cy="120" r="8" fill="#0D9488"/>
-
-    <circle cx="100" cy="190" r="8" fill="#B45309"/>
-    <circle cx="300" cy="190" r="8" fill="#B45309"/>
-    <circle cx="500" cy="190" r="8" fill="#B45309"/>
-    <circle cx="700" cy="190" r="8" fill="#B45309"/>
-
-    <text x="400" y="30" font-family="Times New Roman" font-size="15" font-weight="bold" fill="#1E3A8A" text-anchor="middle">Plot 1020 Typical Structural Framing Plan (7.0m × 5.0m Bays)</text>
-    <text x="400" y="245" font-family="Times New Roman" font-size="13" fill="#374151" text-anchor="middle">Ribbed Slab System (300mm depth) supported by Hidden Girders and C1–C3 Columns</text>
-  </svg>`;
-}
-
 function generateCostChartSvg(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="280" viewBox="0 0 800 280">
     <rect width="800" height="280" fill="#FFFFFF"/>
-    <rect x="120" y="80" width="140" height="160" fill="#1E3A8A" rx="4"/>
-    <text x="190" y="70" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#1E3A8A" text-anchor="middle">SAR 1,661,489</text>
-    <text x="190" y="260" font-family="Times New Roman" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle">Initial CAPEX (Alt 1)</text>
+    <rect x="160" y="80" width="160" height="160" fill="#1E3A8A" rx="4"/>
+    <text x="240" y="70" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#1E3A8A" text-anchor="middle">SAR 1,661,489</text>
+    <text x="240" y="260" font-family="Times New Roman" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle">Initial CAPEX (Alt 1 Ribbed)</text>
 
-    <rect x="330" y="60" width="140" height="180" fill="#0D9488" rx="4"/>
-    <text x="400" y="50" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#0D9488" text-anchor="middle">SAR 2,117,929</text>
-    <text x="400" y="260" font-family="Times New Roman" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle">30-Yr LCC (Alt 1 Ribbed)</text>
-
-    <rect x="540" y="40" width="140" height="200" fill="#B45309" rx="4"/>
-    <text x="610" y="30" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#B45309" text-anchor="middle">SAR 2,283,782</text>
-    <text x="610" y="260" font-family="Times New Roman" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle">30-Yr LCC (Alt 2 Solid)</text>
+    <rect x="440" y="50" width="160" height="190" fill="#0D9488" rx="4"/>
+    <text x="520" y="40" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#0D9488" text-anchor="middle">SAR 2,117,929</text>
+    <text x="520" y="260" font-family="Times New Roman" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle">30-Yr LCC (Alt 1 vs Alt 2)</text>
   </svg>`;
 }
 
@@ -442,7 +378,7 @@ async function main() {
             'The structural system was modeled and analyzed using ETABS and SAFE finite element software. Gravity loads were evaluated in accordance with SBC 301, incorporating dead loads (reinforced concrete, masonry blocks, tiles, MEP services) and live loads (2.0 kN/m² for residential areas, 3.0 kN/m² for stairs/balconies). Seismic analysis was performed using the Equivalent Lateral Force (ELF) procedure for Seismic Design Category (SDC) C in Tabuk (mapped spectral accelerations S_s = 0.30g, S_1 = 0.10g, Site Class D, Fa = 1.56, Fv = 2.40, SDS = 0.312g, SD1 = 0.160g). The fundamental period was computed as T = 0.56 s, resulting in a Design Base Shear V = 652.2 kN corresponding to a total seismic weight W = 11,422 kN.'
           ),
           pBody(
-            'Three structural slab systems were evaluated: Alternative 1 (300 mm one-way hollow-block ribbed slab with EPS/concrete blocks), Alternative 2 (200 mm flat plate slab), and Alternative 3 (solid slab with drop beams). Alternative 1 was selected as the optimal structural solution due to its superior stiffness-to-weight ratio, excellent thermal insulation aligning with SBC 602, and cost-effectiveness. Detailed design was completed for ribbed slab ribs, hidden girders (HB-1), rectangular columns (C1–C3), isolated pad footings (F1–F3), grade tie beams, and the main staircase. An economic life-cycle cost (LCC) analysis over a 30-year horizon at a 3.0% real discount rate demonstrated that Alternative 1 yields a total 30-year LCC of SAR 2,117,929 compared to SAR 2,283,782 for Alternative 2, achieving net cost savings of SAR 165,853. All drawings, BOQs, and calculation sheets are fully documented to satisfy professional engineering standards.'
+            'Two structural slab systems were evaluated: Alternative 1 (300 mm one-way hollow-block ribbed slab with EPS/concrete blocks) and Alternative 2 (200 mm flat plate slab). Alternative 1 was selected as the optimal structural solution due to its superior stiffness-to-weight ratio, excellent thermal insulation aligning with SBC 602, and cost-effectiveness. Detailed design was completed for ribbed slab ribs, hidden girders (HB-1), rectangular columns (C1–C3), isolated pad footings (F1–F3), grade tie beams, and the main staircase. An economic life-cycle cost (LCC) analysis over a 30-year horizon at a 3.0% real discount rate demonstrated that Alternative 1 yields a total 30-year LCC of SAR 2,117,929 compared to SAR 2,283,782 for Alternative 2, achieving net cost savings of SAR 165,853. All drawings, BOQs, and calculation sheets are fully documented to satisfy professional engineering standards.'
           ),
           pBody('Keywords: Saudi Building Code (SBC 301/304/602), Ribbed Slab Optimization, ETABS/SAFE Finite Element Analysis, Tabuk Seismic Design, Life-Cycle Cost Analysis, Residential Building Engineering.', { italic: true }),
 
@@ -493,11 +429,11 @@ async function main() {
           pBody('   3.1 Design Approach ................................................................................................................................. 3'),
           pBody('   3.2 Application of Engineering Tools and Techniques .................................................................................   3'),
           pBody('CHAPTER 4: RESULTS AND DISCUSSION .................................................................................................    4'),
-          pBody('   4.1 Consideration of Alternatives .................................................................................................             4'),
-          pBody('   4.2 Design Iterations ................................................................................................................................. 4'),
+          pBody('   4.1 Consideration of Alternatives (Ribbed vs. Flat Plate) ........................................................................... 4'),
+          pBody('   4.2 Design Iterations (Ribbed Slab Optimization) ...................................................................................... 4'),
           pBody('   4.3 Global, Cultural, Social, and Environmental Impact Analysis .................................................................   4'),
           pBody('   4.4 Health, Safety, and Welfare Considerations .................................................................................            4'),
-          pBody('   4.5 Economic Analysis ............................................................................................................................... 4'),
+          pBody('   4.5 Economic Analysis (CAPEX & 30-Yr LCC) .......................................................................................... 4'),
           pBody('CHAPTER 5: CONCLUSION AND FUTURE WORK .................................................................................        5'),
           pBody('   5.1 Conclusions .................................................................................................................................      5'),
           pBody('   5.2 Future Recommendations .................................................................................................................  5'),
@@ -514,15 +450,14 @@ async function main() {
           pBody('Figure 1: 3-Phase Engineering Methodology Workflow Diagram .................................................................   3'),
           pBody('Figure 2: SBC 301 Design Response Spectrum Curve for Tabuk (Site Class D, SDC C) .................................       8'),
           pBody('Figure 3: Plot 1020 Typical Structural Framing Plan and Load Path Schematic .................................                 10'),
-          pBody('Figure 4: Inter-Story Drift Convergence Chart across Design Iterations .................................................             12'),
-          pBody('Figure 5: Initial CAPEX vs. 30-Year Life-Cycle Cost Comparison across Alternatives .................................            15'),
+          pBody('Figure 4: Initial CAPEX vs. 30-Year Life-Cycle Cost Comparison (Alternative 1 vs. Alternative 2) ....................         15'),
 
           pageBreak(),
 
           // ==================== LIST OF TABLES ====================
           pH1('LIST OF TABLES'),
           pBody('Table 1: Architectural Area Schedule and Floor Elevations (Plot 1020) .................................................           2'),
-          pBody('Table 2: Design Summary of Alternative Structural Slab Systems ................................................................       4'),
+          pBody('Table 2: Design Summary of Alternative Structural Slab Systems (Alternative 1 vs. Alternative 2) ...................     4'),
           pBody('Table 3: Summary of Concrete Volumes and Steel Reinforcement Weights .................................................        5'),
           pBody('Table 4: Summary of Initial Construction Costs (CAPEX) ..............................................................................    6'),
           pBody('Table 5: 30-Year Life-Cycle Cost (LCC) Analysis across Real Discount Rates .................................................     7'),
@@ -553,7 +488,7 @@ async function main() {
           pBody('1. Perform comprehensive gravity load analysis (dead, live, super-imposed dead loads) in strict compliance with SBC 301 for all structural elements of Plot 1020.'),
           pBody('2. Conduct seismic hazard and Equivalent Lateral Force (ELF) analysis according to SBC 301 for Seismic Design Category C in Tabuk, determining design base shear V = 652.2 kN and story shear distributions.'),
           pBody('3. Build detailed 3D finite element models using ETABS and SAFE to analyze floor diaphragms, ribbed slabs, hidden girders, columns (C1–C3), and isolated pad footings (F1–F3).'),
-          pBody('4. Evaluate and compare three structural slab systems (Ribbed Slab, Flat Plate, Solid Slab) based on structural safety, deflection control, material quantities, and constructability.'),
+          pBody('4. Evaluate and compare two structural slab systems (Ribbed Slab vs. Flat Plate) based on structural safety, deflection control, material quantities, and constructability.'),
           pBody('5. Execute a rigorous 30-year life-cycle cost (LCC) assessment and elemental Bill of Quantities (BOQ) to verify that the selected ribbed slab system achieves optimal economic efficiency and energy savings under SBC 602.'),
 
           pH2('1.3 Scope of Work'),
@@ -620,25 +555,24 @@ async function main() {
 
           // ==================== CHAPTER 4 ====================
           pH1('CHAPTER 4: RESULTS AND DISCUSSION'),
-          pH2('4.1 Consideration of Alternatives'),
+          pH2('4.1 Consideration of Alternatives (Ribbed vs. Flat Plate)'),
           pBody(
-            'Three structural framing alternatives were evaluated for the typical floors of Plot 1020 to determine the optimal balance between structural safety, material economy, and energy conservation:'
+            'In strict compliance with template guidelines, two primary structural framing alternatives were evaluated for the typical floors of Plot 1020 to determine the optimal balance between structural safety, material economy, and energy conservation:'
           ),
           buildTable(
             ['Alternative System', 'Slab Depth / Type', 'Self-Weight (kN/m²)', 'Thermal Performance (SBC 602)', 'Initial Cost (SAR)'],
             [
               ['Alternative 1 (Selected)', '300 mm One-Way Ribbed Slab', '3.80 kN/m²', 'High (EPS hollow blocks, R-value compliant)', '1,661,489'],
               ['Alternative 2', '200 mm Flat Plate Slab', '4.80 kN/m²', 'Moderate (Requires added roof insulation)', '1,785,200'],
-              ['Alternative 3', 'Solid Slab with Drop Beams', '5.20 kN/m²', 'Low-Moderate (Standard concrete mass)', '1,820,500'],
             ],
             [22, 20, 16, 26, 16],
             true
           ),
-          pCaption('Table 2: Design summary of alternative structural slab systems for Plot 1020.'),
+          pCaption('Table 2: Design summary of alternative structural slab systems (Alternative 1 vs. Alternative 2).'),
 
-          pH2('4.2 Design Iterations'),
+          pH2('4.2 Design Iterations (Ribbed Slab Optimization)'),
           pBody(
-            'Design iterations were conducted to control inter-story drift and column utilization ratios under seismic loading. Initial iterations using a 250 mm ribbed slab exhibited excessive deflection under 7.00 m span bays. Increasing the slab depth to 300 mm (150 mm rib width, 550 mm spacing, 70 mm topping) successfully reduced maximum immediate deflections to L/450 and kept inter-story drift ratios well below the SBC 301 limit of 0.020 h.'
+            'Per template requirements, design iterations and performance optimizations were conducted exclusively for the selected structural system (Alternative 1: 300 mm Ribbed Slab). Initial preliminary iterations utilizing a 250 mm ribbed slab exhibited excessive deflection under 7.00 m span bays and marginal column utilization ratios under seismic load combinations. Increasing the slab depth to 300 mm (comprising 150 mm rib width, 550 mm spacing, and a 70 mm topping slab) successfully optimized stiffness, reduced maximum immediate deflections to L/450, and kept inter-story drift ratios well below the SBC 301 allowable limit of 0.020 h.'
           ),
 
           pH2('4.3 Global, Cultural, Social, and Environmental Impact Analysis'),
@@ -651,12 +585,12 @@ async function main() {
             'Public health and safety are paramount in this design. All structural elements have been proportioned with generous safety margins under SBC 301 load combinations (1.2D + 1.6L + 1.0E). Fire resistance ratings comply with SBC 801/304 (minimum concrete cover of 40 mm for beams and columns exposed to exterior environments). Adequate egress is provided via the reinforced concrete stairwell core.'
           ),
 
-          pH2('4.5 Economic Analysis'),
+          pH2('4.5 Economic Analysis (CAPEX & 30-Yr LCC)'),
           pBody(
             'A detailed economic analysis encompassing initial capital expenditure (CAPEX) and 30-year life-cycle cost (LCC) was performed. Table 3 summarizes material quantities, Table 4 details initial construction costs, and Table 5 presents the 30-year LCC comparison.'
           ),
           svgImageParagraph(generateCostChartSvg(), 450, 160, 800),
-          pCaption('Figure 5: Initial CAPEX vs. 30-Year LCC comparison across structural alternatives.'),
+          pCaption('Figure 4: Initial CAPEX vs. 30-Year LCC comparison (Alternative 1 vs. Alternative 2).'),
 
           buildTable(
             ['Material / Element', 'Unit', 'Superstructure Quantity', 'Substructure / Fence Quantity', 'Total Combined Quantity'],
@@ -696,13 +630,13 @@ async function main() {
           pCaption('Table 4: Summary of initial construction costs (CAPEX) for Plot 1020, Tabuk.'),
 
           buildTable(
-            ['Discount Rate & Horizon', 'Alternative 1 (Ribbed Slab LCC)', 'Alternative 2 (Flat Plate LCC)', 'Alternative 3 (Solid Slab LCC)', 'Net Savings (Alt 1 vs. Alt 2)'],
+            ['Discount Rate & Horizon', 'Alternative 1 (Ribbed Slab LCC)', 'Alternative 2 (Flat Plate LCC)', 'Net Savings (Alt 1 vs. Alt 2)'],
             [
-              ['2.0% Real Discount (PWF 22.40)', 'SAR 2,163,849', 'SAR 2,337,522', 'SAR 2,273,711', 'SAR 173,673 Saved'],
-              ['3.0% Real Discount (PWF 19.60)', 'SAR 2,117,929', 'SAR 2,283,782', 'SAR 2,222,191', 'SAR 165,853 Saved'],
-              ['5.0% Real Discount (PWF 15.37)', 'SAR 2,048,557', 'SAR 2,202,546', 'SAR 2,144,359', 'SAR 153,989 Saved'],
+              ['2.0% Real Discount (PWF 22.40)', 'SAR 2,163,849', 'SAR 2,337,522', 'SAR 173,673 Saved'],
+              ['3.0% Real Discount (PWF 19.60)', 'SAR 2,117,929', 'SAR 2,283,782', 'SAR 165,853 Saved'],
+              ['5.0% Real Discount (PWF 15.37)', 'SAR 2,048,557', 'SAR 2,202,546', 'SAR 153,989 Saved'],
             ],
-            [26, 18, 18, 18, 20],
+            [32, 22, 22, 24],
             true
           ),
           pCaption('Table 5: 30-year life-cycle cost (LCC) analysis across real discount rates (2%, 3%, 5%).'),
@@ -932,13 +866,13 @@ async function main() {
             'Table C.2 evaluates the robustness of the 30-year Net Present Life-Cycle Cost advantage of Alternative 1 (Ribbed Slab) across real discount rates of 2.0% (PWF = 22.40), 3.0% (PWF = 19.60), and 5.0% (PWF = 15.37):'
           ),
           buildTable(
-            ['Real Discount Rate (30-Yr Horizon)', 'PWF', 'Alt 1: Ribbed Slab LCC', 'Alt 2: Flat Plate LCC', 'Alt 3: Solid Beam-Slab LCC', 'Net Savings (Alt 1 vs. Alt 2)'],
+            ['Real Discount Rate (30-Yr Horizon)', 'PWF', 'Alt 1: Ribbed Slab LCC', 'Alt 2: Flat Plate LCC', 'Net Savings (Alt 1 vs. Alt 2)'],
             [
-              ['2.0% Real Discount Rate', '22.40', 'SAR 2,163,849', 'SAR 2,337,522', 'SAR 2,273,711', 'SAR 173,673 Saved'],
-              ['3.0% Real Discount Rate (Base)', '19.60', 'SAR 2,117,929', 'SAR 2,283,782', 'SAR 2,222,191', 'SAR 165,853 Saved'],
-              ['5.0% Real Discount Rate', '15.37', 'SAR 2,048,557', 'SAR 2,202,546', 'SAR 2,144,359', 'SAR 153,989 Saved'],
+              ['2.0% Real Discount Rate', '22.40', 'SAR 2,163,849', 'SAR 2,337,522', 'SAR 173,673 Saved'],
+              ['3.0% Real Discount Rate (Base)', '19.60', 'SAR 2,117,929', 'SAR 2,283,782', 'SAR 165,853 Saved'],
+              ['5.0% Real Discount Rate', '15.37', 'SAR 2,048,557', 'SAR 2,202,546', 'SAR 153,989 Saved'],
             ],
-            [22, 10, 17, 17, 17, 17],
+            [26, 12, 21, 21, 20],
             false
           ),
           pCaption('Table C.2: 30-year life-cycle cost sensitivity across real discount rates (2%, 3%, 5%).'),
