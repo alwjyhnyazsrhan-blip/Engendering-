@@ -372,7 +372,7 @@ async function main() {
           // ==================== ABSTRACT ====================
           pH1('ABSTRACT'),
           pBody(
-            'This comprehensive CIVE 498 graduation project report presents the complete architectural, structural, and economic design of a four-unit residential building located on Plot No. 1020 in the Al-Maseef 1 district of Tabuk, Kingdom of Saudi Arabia (Total Land Area: 800.00 m², Total Built-Up Area: 1,168.25 m²). The project strictly adheres to the Saudi Building Code (SBC), specifically SBC 301 (General Structural Requirements and Minimum Design Loads), SBC 304 (Concrete Structures), and SBC 602 (Energy Conservation Code). The building comprises a ground floor with two residential units and an external Mashab annex, a first floor with two units, and an upper penthouse annex with a staircase core.'
+            'This comprehensive CIVE 498 graduation project report presents the complete architectural, structural, and economic design of a four-unit residential building located on Plot No. 1020 in the Al-Maseef 1 district of Tabuk, Kingdom of Saudi Arabia (Total Land Area: 800.00 m², Total Built-Up Area: 1,168.25 m², Max Height: 11.30 m). The project strictly adheres to the Saudi Building Code (SBC), specifically SBC 301 (General Structural Requirements and Minimum Design Loads), SBC 304 (Concrete Structures), and SBC 602 (Energy Conservation Code). The building comprises a ground floor with two residential units and an external Mashab annex, a first floor with two units, and an upper penthouse annex with a staircase core.'
           ),
           pBody(
             'The structural system was modeled and analyzed using ETABS and SAFE finite element software. Gravity loads were evaluated in accordance with SBC 301, incorporating dead loads (reinforced concrete, masonry blocks, tiles, MEP services) and live loads (2.0 kN/m² for residential areas, 3.0 kN/m² for stairs/balconies). Seismic analysis was performed using the Equivalent Lateral Force (ELF) procedure for Seismic Design Category (SDC) C in Tabuk (mapped spectral accelerations S_s = 0.30g, S_1 = 0.10g, Site Class D, Fa = 1.56, Fv = 2.40, SDS = 0.312g, SD1 = 0.160g). The fundamental period was computed as T = 0.56 s, resulting in a Design Base Shear V = 652.2 kN corresponding to a total seismic weight W = 11,422 kN.'
@@ -421,7 +421,7 @@ async function main() {
           pBody('LIST OF FIGURES ...................................................................................................................................... v'),
           pBody('LIST OF TABLES .................................................................................................................................     vi'),
           pBody('CHAPTER 1: INTRODUCTION .................................................................................................................        1'),
-          pBody('   1.1 Problem Statement ............................................................................................................................ 1'),
+          pBody('   1.1 Problem Statement .................................................................................................................           1'),
           pBody('   1.2 Project Objectives ............................................................................................................................... 1'),
           pBody('   1.3 Scope of Work .................................................................................................................................   1'),
           pBody('CHAPTER 2: LITERATURE REVIEW ................................................................................................................. 2'),
@@ -429,11 +429,11 @@ async function main() {
           pBody('   3.1 Design Approach ................................................................................................................................. 3'),
           pBody('   3.2 Application of Engineering Tools and Techniques .................................................................................   3'),
           pBody('CHAPTER 4: RESULTS AND DISCUSSION .................................................................................................    4'),
-          pBody('   4.1 Consideration of Alternatives (Ribbed vs. Flat Plate) ........................................................................... 4'),
-          pBody('   4.2 Design Iterations (Ribbed Slab Optimization) ...................................................................................... 4'),
+          pBody('   4.1 Consideration of Alternatives (Ribbed vs. Flat Plate) .................................................................          4'),
+          pBody('   4.2 Design Iterations (Ribbed Slab Optimization) .................................................................................     4'),
           pBody('   4.3 Global, Cultural, Social, and Environmental Impact Analysis .................................................................   4'),
           pBody('   4.4 Health, Safety, and Welfare Considerations .................................................................................            4'),
-          pBody('   4.5 Economic Analysis (CAPEX & 30-Yr LCC) .......................................................................................... 4'),
+          pBody('   4.5 Economic Analysis (CAPEX & 30-Yr LCC) .................................................................................         4'),
           pBody('CHAPTER 5: CONCLUSION AND FUTURE WORK .................................................................................        5'),
           pBody('   5.1 Conclusions .................................................................................................................................      5'),
           pBody('   5.2 Future Recommendations .................................................................................................................  5'),
@@ -480,7 +480,7 @@ async function main() {
             'The rapid urbanization and demographic expansion in Tabuk, Kingdom of Saudi Arabia, necessitate the construction of durable, structurally safe, and economically efficient multi-family residential buildings. Designing such structures requires strict compliance with the Saudi Building Code (SBC), ensuring life safety under extreme gravity and seismic loading conditions while optimizing long-term economic performance and energy efficiency.'
           ),
           pBody(
-            'This project addresses the structural engineering design, finite element modeling, and life-cycle cost optimization of a four-unit residential building situated on Plot No. 1020 in the Al-Maseef 1 district of Tabuk (Total Land Area: 800.00 m², Total Built-Up Area: 1,168.25 m²). The architectural blueprints, prepared by Al-Otaibi Engineering Consultancy (License No. 3303), feature complex layouts including cantilevered balconies, an external Mashab annex, and variable bay dimensions (up to 7.00 m × 5.00 m). The core engineering challenge lies in selecting an optimal structural framing system that resists SBC 301 gravity loads and Tabuk seismic demands (SDC C) while minimizing initial capital expenditure (CAPEX) and 30-year life-cycle costs (LCC).'
+            'This project addresses the structural engineering design, finite element modeling, and life-cycle cost optimization of a four-unit residential building situated on Plot No. 1020 in the Al-Maseef 1 district of Tabuk (Total Land Area: 800.00 m², Total Built-Up Area: 1,168.25 m², Maximum Building Height: 11.30 m). The architectural blueprints, prepared by Al-Otaibi Engineering Consultancy (License No. 3303), feature complex layouts including cantilevered balconies (21.00 linear m), a perimeter boundary fence (114.00 linear m), an external Mashab annex, and variable bay dimensions (up to 7.00 m × 5.00 m). The core engineering challenge lies in selecting an optimal structural framing system that resists SBC 301 gravity loads and Tabuk seismic demands (SDC C) while minimizing initial capital expenditure (CAPEX) and 30-year life-cycle costs (LCC).'
           ),
 
           pH2('1.2 Project Objectives'),
@@ -493,7 +493,7 @@ async function main() {
 
           pH2('1.3 Scope of Work'),
           pBody(
-            'The scope of work encompasses all phases of structural engineering design, from architectural interpretation to final reinforcement detailing and economic appraisal. Excluded from the structural scope are interior architectural finishes beyond standard partitions, MEP detailed mechanical duct sizing, and external landscaping beyond the perimeter boundary fence.'
+            'The scope of work encompasses all phases of structural engineering design, from architectural interpretation to final reinforcement detailing and economic appraisal. Excluded from the structural scope are interior architectural finishes beyond standard partitions, MEP detailed mechanical duct sizing, and external landscaping beyond the 114.00 m perimeter boundary fence.'
           ),
           svgImageParagraph(generateWorkflowSvg(), 450, 150, 800),
           pCaption('Figure 1: 3-phase engineering methodology workflow diagram for CIVE 498 project.'),
@@ -505,7 +505,7 @@ async function main() {
               ['Ground Annex (Mashab)', 'External Reception Lounge (4.40 × 5.90 m)', '27.70 m²', '+0.15 m', 'Solid Slab + Grade Beams'],
               ['First Floor', 'Units 3 & 4 (Living, Majlis, Bedrooms, Elevator)', '471.86 m²', '+4.20 m', '300 mm Ribbed Slab + C1-C3'],
               ['Upper Annex (Penthouse)', 'Penthouse Residence + Open Roof Terrace', '232.08 m²', '+7.80 m', '300 mm Ribbed Slab + Roof'],
-              ['Stairwell Core & Parapet', 'Stairwell Deck & Roof Parapet', '40.00 m²', '+9.80 / +11.00 m', 'RC Core Walls & Stairs'],
+              ['Stairwell Core & Parapet', 'Stairwell Deck (+9.80 m) & Parapet', '40.00 m² (Core)', '+9.80 / +11.30 m', 'RC Core Walls & Stairs'],
               ['Total Built-Up Area', '4 Residential Units + Perimeter Fence (114 m)', '1,168.25 m²', 'Max Height 11.30 m', 'Complete SBC Compliant RC'],
             ],
             [20, 28, 16, 16, 20],
@@ -539,7 +539,7 @@ async function main() {
             'The design methodology adopted for Plot No. 1020 follows a systematic, phased engineering approach combining architectural translation, structural finite element modeling, code-compliant member sizing, and life-cycle economic evaluation.'
           ),
           pBody(
-            'Phase 1 involved extracting spatial layouts, column grid locations, and loading criteria from the architectural blueprint set provided by Al-Otaibi Engineering Consultancy. Phase 2 comprised preliminary hand calculations for tributary areas and preliminary sizing of slabs, hidden girders, and columns in accordance with SBC 304 span-to-depth ratios and ACI/SBC strength design criteria. Phase 3 executed full 3D finite element modeling in ETABS for lateral load analysis (SBC 301 seismic ELF) and SAFE for detailed floor slab and foundation plate design. Phase 4 performed detailed reinforcement calculations, constructability checks, bill of quantities (BOQ) compilation, and 30-year LCC optimization.'
+            'Phase 1 involved extracting spatial layouts, column grid locations, and loading criteria from the architectural blueprint set provided by Al-Otaibi Engineering Consultancy (License No. 3303). Phase 2 comprised preliminary hand calculations for tributary areas and preliminary sizing of slabs, hidden girders, and columns in accordance with SBC 304 span-to-depth ratios and ACI/SBC strength design criteria. Phase 3 executed full 3D finite element modeling in ETABS for lateral load analysis (SBC 301 seismic ELF) and SAFE for detailed floor slab and foundation plate design. Phase 4 performed detailed reinforcement calculations, constructability checks, bill of quantities (BOQ) compilation, and 30-year LCC optimization.'
           ),
 
           pH2('3.2 Application of Engineering Tools and Techniques'),
@@ -647,7 +647,7 @@ async function main() {
           pH1('CHAPTER 5: CONCLUSION AND FUTURE WORK'),
           pH2('5.1 Conclusions'),
           pBody(
-            'This CIVE 498 graduation project successfully completed the structural engineering design, finite element analysis, and economic optimization of the four-unit residential building on Plot No. 1020, Al-Maseef 1 District, Tabuk. All design aspects fully complied with the Saudi Building Code (SBC 301, SBC 304, SBC 602).'
+            'This CIVE 498 graduation project successfully completed the structural engineering design, finite element analysis, and economic optimization of the four-unit residential building on Plot No. 1020, Al-Maseef 1 District, Tabuk (Max height 11.30 m). All design aspects fully complied with the Saudi Building Code (SBC 301, SBC 304, SBC 602).'
           ),
           pBody(
             'Key findings and achieved objectives include: (1) Gravity and seismic loads were rigorously evaluated, resulting in a Design Base Shear V = 652.2 kN for a total seismic weight W = 11,422 kN; (2) ETABS and SAFE finite element models confirmed structural adequacy across all structural members; (3) Alternative 1 (300 mm ribbed slab) was proven to be superior in stiffness, thermal insulation, and material efficiency; (4) The total initial CAPEX was established at SAR 1,661,489; and (5) A 30-year life-cycle cost assessment at a 3.0% real discount rate demonstrated net savings of SAR 165,853 compared to flat plate construction.'
@@ -782,7 +782,7 @@ async function main() {
           pH1('APPENDIX B'),
           pH2('ARCHITECTURAL PROGRAM, SITE COORDINATES & OPENING SCHEDULES (PLOT 1020)'),
           pBody(
-            'Owner: Mohammed Odeh Jwaied Al-Balawi · Engineering Consultancy: Al-Otaibi Engineering Consultancy (License No. 3303, Director: Eng. Khaled Turki Al-Otaibi; Architect: Arch. Hamed Qasim #91970; Structural: Eng. Mahmoud Al-Bawab #256664) · Location: Plot No. 1020, Al-Maseef 1 District, Tabuk · Land Area: 32.00 m × 25.00 m = 800.00 m² · Total Built-Up Area: 1,168.25 m² (4 Residential Units, Perimeter Fence 114.00 m, Cantilevers 21.00 m).'
+            'Owner: Mohammed Odeh Jwaied Al-Balawi · Engineering Consultancy: Al-Otaibi Engineering Consultancy (License No. 3303, Director: Eng. Khaled Turki Al-Otaibi; Architect: Arch. Hamed Qasim #91970; Structural: Eng. Mahmoud Al-Bawab #256664) · Location: Plot No. 1020, Al-Maseef 1 District, Tabuk · Land Area: 32.00 m × 25.00 m = 800.00 m² · Total Built-Up Area: 1,168.25 m² (4 Residential Units, Perimeter Fence 114.00 m, Cantilevers 21.00 m, Max Height 11.30 m).'
           ),
 
           buildTable(
@@ -804,7 +804,7 @@ async function main() {
               ['Ground Annex (Mashab)', '27.70 m²', '3.46% of Plot', '+0.15 m', 'External Reception Lounge (4.40 × 5.90 m)'],
               ['First Floor', '471.86 m²', '58.98% of Plot', '+4.20 m (h = 3.60 m)', 'Units 3 & 4 (Living, Majlis, Bedrooms, Elevator)'],
               ['Upper Annex (Penthouse)', '232.08 m²', '49.17% of First Flr', '+7.80 m (h = 3.60 m)', 'Penthouse Residence + Open Roof Terrace'],
-              ['Stairwell Core & Parapet', '40.00 m² (Core)', 'Included above', '+9.80 / +11.00 m', 'Stairwell Deck (+9.80 m) & Parapet (+11.00 m)'],
+              ['Stairwell Core & Parapet', '40.00 m² (Core)', 'Included above', '+9.80 / +11.30 m', 'Stairwell Deck (+9.80 m) & Parapet (+11.30 m)'],
               ['Total Built-Up Area', '1,168.25 m²', 'FAR = 1.46', 'Max Height 11.30 m', '4 Residential Units + Mashab'],
             ],
             [23, 16, 17, 17, 27],
