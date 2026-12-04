@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { execSync } from 'child_process';
 import { Resvg } from '@resvg/resvg-js';
 import {
   AlignmentType,
@@ -27,8 +28,8 @@ const SZ_BODY = 24; // 12 pt
 const SZ_H1 = 30; // 15 pt
 const SZ_H2 = 26; // 13 pt
 const SZ_H3 = 24; // 12 pt
-const SZ_TBL = 20; // 10 pt
-const SZ_CAP = 21; // 10.5 pt
+const SZ_TBL = 19; // 9.5 pt
+const SZ_CAP = 20; // 10 pt
 
 function svgToPngBuffer(svgString: string, widthPx = 1600): Buffer {
   const resvg = new Resvg(svgString, {
@@ -42,7 +43,7 @@ function svgImageParagraph(svgXml: string, widthPt: number, heightPt: number, wi
   const pngBuf = svgToPngBuffer(svgXml, widthPx);
   return new Paragraph({
     alignment: AlignmentType.CENTER,
-    spacing: { before: 140, after: 100 },
+    spacing: { before: 80, after: 60 },
     children: [
       new ImageRun({
         type: 'png',
@@ -62,14 +63,15 @@ function pBody(
     spaceAfter?: number;
     spaceBefore?: number;
     size?: number;
+    line?: number;
   }
 ): Paragraph {
   return new Paragraph({
     alignment: opts?.align ?? AlignmentType.JUSTIFIED,
     spacing: {
       before: opts?.spaceBefore ?? 0,
-      after: opts?.spaceAfter ?? 140,
-      line: 360, // 1.5 line spacing
+      after: opts?.spaceAfter ?? 110,
+      line: opts?.line ?? 330, // 1.4-1.5 line spacing
     },
     children: [
       new TextRun({
@@ -83,14 +85,41 @@ function pBody(
   });
 }
 
+function pTocLine(title: string, pageNum: string, isBold = false): Paragraph {
+  return new Paragraph({
+    alignment: AlignmentType.BOTH,
+    spacing: { before: 10, after: 30, line: 240 },
+    children: [
+      new TextRun({
+        text: title,
+        font: FONT,
+        size: SZ_BODY,
+        bold: isBold,
+      }),
+      new TextRun({
+        text: ' ' + '.'.repeat(Math.max(2, 85 - title.length)) + ' ',
+        font: FONT,
+        size: SZ_BODY,
+        color: '666666',
+      }),
+      new TextRun({
+        text: pageNum,
+        font: FONT,
+        size: SZ_BODY,
+        bold: isBold,
+      }),
+    ],
+  });
+}
+
 function pMixed(
   runs: Array<{ text: string; bold?: boolean; italic?: boolean; sub?: boolean; sup?: boolean }>,
   align: (typeof AlignmentType)[keyof typeof AlignmentType] = AlignmentType.JUSTIFIED,
-  spaceAfter = 140
+  spaceAfter = 110
 ): Paragraph {
   return new Paragraph({
     alignment: align,
-    spacing: { after: spaceAfter, line: 360 },
+    spacing: { after: spaceAfter, line: 330 },
     children: runs.map(
       (r) =>
         new TextRun({
@@ -110,7 +139,7 @@ function pH1(text: string): Paragraph {
   return new Paragraph({
     heading: HeadingLevel.HEADING_1,
     alignment: AlignmentType.CENTER,
-    spacing: { before: 120, after: 220 },
+    spacing: { before: 80, after: 160 },
     children: [
       new TextRun({
         text,
@@ -126,7 +155,7 @@ function pH1(text: string): Paragraph {
 function pH2(text: string): Paragraph {
   return new Paragraph({
     heading: HeadingLevel.HEADING_2,
-    spacing: { before: 200, after: 100 },
+    spacing: { before: 140, after: 70 },
     children: [
       new TextRun({
         text,
@@ -142,7 +171,7 @@ function pH2(text: string): Paragraph {
 function pH3(text: string): Paragraph {
   return new Paragraph({
     heading: HeadingLevel.HEADING_3,
-    spacing: { before: 160, after: 80 },
+    spacing: { before: 120, after: 60 },
     children: [
       new TextRun({
         text,
@@ -158,7 +187,7 @@ function pH3(text: string): Paragraph {
 function pCaption(text: string): Paragraph {
   return new Paragraph({
     alignment: AlignmentType.CENTER,
-    spacing: { before: 60, after: 160 },
+    spacing: { before: 40, after: 100 },
     children: [
       new TextRun({
         text,
@@ -186,7 +215,7 @@ const tableBorder = {
   insideVertical: { style: BorderStyle.SINGLE, size: 4, color: 'E5E5E5' },
 };
 
-function buildTable(headers: string[], rows: string[][], colWidths: number[], isHeaderDark = true): Table {
+function buildTable(headers: string[], rows: string[][], colWidths: number[], isHeaderDark = true, padY = 60): Table {
   const headerCells = headers.map(
     (h, idx) =>
       new TableCell({
@@ -196,7 +225,7 @@ function buildTable(headers: string[], rows: string[][], colWidths: number[], is
           type: ShadingType.CLEAR,
           color: 'auto',
         },
-        margins: { top: 100, bottom: 100, left: 120, right: 120 },
+        margins: { top: padY + 20, bottom: padY + 20, left: 100, right: 100 },
         children: [
           new Paragraph({
             alignment: AlignmentType.CENTER,
@@ -226,7 +255,7 @@ function buildTable(headers: string[], rows: string[][], colWidths: number[], is
                 type: ShadingType.CLEAR,
                 color: 'auto',
               },
-              margins: { top: 80, bottom: 80, left: 100, right: 100 },
+              margins: { top: padY, bottom: padY, left: 80, right: 80 },
               children: [
                 new Paragraph({
                   alignment: idx === 0 && rIdx < rows.length - 1 ? AlignmentType.LEFT : AlignmentType.CENTER,
@@ -266,37 +295,37 @@ function generateCrestSvg(): string {
 }
 
 function generateWorkflowSvg(): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260">
-    <rect width="900" height="260" fill="#F8FAFC" rx="8" stroke="#E2E8F0" stroke-width="1.5"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="230" viewBox="0 0 900 230">
+    <rect width="900" height="230" fill="#F8FAFC" rx="8" stroke="#E2E8F0" stroke-width="1.5"/>
     
     <!-- Step 1 -->
-    <rect x="30" y="25" width="250" height="100" rx="8" fill="#1E3A8A"/>
-    <text x="155" y="60" font-family="Times New Roman" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1. Architectural Analysis</text>
-    <text x="155" y="85" font-family="Times New Roman" font-size="13" fill="#E2E8F0" text-anchor="middle">Plot 1020 · Al-Maseef 1 · Tabuk</text>
-    <text x="155" y="105" font-family="Times New Roman" font-size="12" fill="#93C5FD" text-anchor="middle">BUA: 1,168.25 m² · Height: 11.30 m</text>
+    <rect x="30" y="20" width="250" height="85" rx="6" fill="#1E3A8A"/>
+    <text x="155" y="50" font-family="Times New Roman" font-size="15" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1. Architectural Analysis</text>
+    <text x="155" y="72" font-family="Times New Roman" font-size="12.5" fill="#E2E8F0" text-anchor="middle">Plot 1020 · Al-Maseef 1 · Tabuk</text>
+    <text x="155" y="90" font-family="Times New Roman" font-size="11.5" fill="#93C5FD" text-anchor="middle">BUA: 1,168.25 m² · Height: 11.30 m</text>
     
     <!-- Arrow 1 to 2 -->
-    <path d="M 290 75 L 325 75" stroke="#475569" stroke-width="3" marker-end="url(#arrowhead)"/>
+    <path d="M 290 62 L 325 62" stroke="#475569" stroke-width="3" marker-end="url(#arrowhead)"/>
 
     <!-- Step 2 -->
-    <rect x="330" y="25" width="250" height="100" rx="8" fill="#0D9488"/>
-    <text x="455" y="60" font-family="Times New Roman" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2. SBC 301/304 Modeling</text>
-    <text x="455" y="85" font-family="Times New Roman" font-size="13" fill="#CCFBF1" text-anchor="middle">ETABS &amp; SAFE FEM Analysis</text>
-    <text x="455" y="105" font-family="Times New Roman" font-size="12" fill="#99F6E4" text-anchor="middle">SDC C · V = 652.2 kN · W = 11,422 kN</text>
+    <rect x="330" y="20" width="250" height="85" rx="6" fill="#0D9488"/>
+    <text x="455" y="50" font-family="Times New Roman" font-size="15" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2. SBC 301/304 Modeling</text>
+    <text x="455" y="72" font-family="Times New Roman" font-size="12.5" fill="#CCFBF1" text-anchor="middle">ETABS &amp; SAFE FEM Analysis</text>
+    <text x="455" y="90" font-family="Times New Roman" font-size="11.5" fill="#99F6E4" text-anchor="middle">SDC C · V = 652.2 kN · W = 11,422 kN</text>
 
     <!-- Arrow 2 to 3 -->
-    <path d="M 590 75 L 625 75" stroke="#475569" stroke-width="3" marker-end="url(#arrowhead)"/>
+    <path d="M 590 62 L 625 62" stroke="#475569" stroke-width="3" marker-end="url(#arrowhead)"/>
 
     <!-- Step 3 -->
-    <rect x="630" y="25" width="240" height="100" rx="8" fill="#B45309"/>
-    <text x="750" y="60" font-family="Times New Roman" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3. Optimization &amp; LCC</text>
-    <text x="750" y="85" font-family="Times New Roman" font-size="13" fill="#FEF3C7" text-anchor="middle">300 mm Ribbed vs. Flat Plate</text>
-    <text x="750" y="105" font-family="Times New Roman" font-size="12" fill="#FDE68A" text-anchor="middle">30-Yr Savings: SAR 165,853</text>
+    <rect x="630" y="20" width="240" height="85" rx="6" fill="#B45309"/>
+    <text x="750" y="50" font-family="Times New Roman" font-size="15" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3. Optimization &amp; LCC</text>
+    <text x="750" y="72" font-family="Times New Roman" font-size="12.5" fill="#FEF3C7" text-anchor="middle">300 mm Ribbed vs. Flat Plate</text>
+    <text x="750" y="90" font-family="Times New Roman" font-size="11.5" fill="#FDE68A" text-anchor="middle">30-Yr Savings: SAR 165,853</text>
 
     <!-- Final Integration Banner -->
-    <rect x="30" y="150" width="840" height="85" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
-    <text x="450" y="185" font-family="Times New Roman" font-size="16" font-weight="bold" fill="#1E293B" text-anchor="middle">Integrated Deliverable: Final Submission-Ready CIVE 498 Graduation Report</text>
-    <text x="450" y="215" font-family="Times New Roman" font-size="13.5" fill="#475569" text-anchor="middle">Kingdom of Saudi Arabia · Saudi Building Code (SBC 301 / 304 / 602) · Zero Defect Compliance</text>
+    <rect x="30" y="125" width="840" height="80" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <text x="450" y="155" font-family="Times New Roman" font-size="15" font-weight="bold" fill="#1E293B" text-anchor="middle">Integrated Deliverable: Final Submission-Ready CIVE 498 Graduation Report</text>
+    <text x="450" y="182" font-family="Times New Roman" font-size="13" fill="#475569" text-anchor="middle">Kingdom of Saudi Arabia · Saudi Building Code (SBC 301 / 304 / 602) · Zero Defect Compliance</text>
     
     <defs>
       <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
@@ -307,109 +336,94 @@ function generateWorkflowSvg(): string {
 }
 
 function generateResponseSpectrumSvg(): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340">
-    <rect width="900" height="340" fill="#FFFFFF" rx="8" stroke="#E2E8F0" stroke-width="1.5"/>
-    <text x="450" y="32" font-family="Times New Roman" font-size="16" font-weight="bold" fill="#1E3A8A" text-anchor="middle">SBC 301 Design Response Spectrum Curve — Tabuk, KSA (Site Class D, SDC C)</text>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260">
+    <rect width="900" height="260" fill="#FFFFFF" rx="8" stroke="#E2E8F0" stroke-width="1.5"/>
+    <text x="450" y="25" font-family="Times New Roman" font-size="14.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">SBC 301 Design Response Spectrum Curve — Tabuk, KSA (Site Class D, SDC C)</text>
     
     <!-- Axes -->
-    <line x1="100" y1="270" x2="840" y2="270" stroke="#334155" stroke-width="2"/>
-    <line x1="100" y1="270" x2="100" y2="60" stroke="#334155" stroke-width="2"/>
+    <line x1="100" y1="210" x2="840" y2="210" stroke="#334155" stroke-width="2"/>
+    <line x1="100" y1="210" x2="100" y2="45" stroke="#334155" stroke-width="2"/>
 
     <!-- Y-Axis Labels -->
-    <text x="90" y="274" font-family="Times New Roman" font-size="12" fill="#475569" text-anchor="end">0.00</text>
-    <text x="90" y="210" font-family="Times New Roman" font-size="12" fill="#475569" text-anchor="end">0.10g</text>
-    <text x="90" y="150" font-family="Times New Roman" font-size="12" fill="#475569" text-anchor="end">0.20g</text>
-    <text x="90" y="90" font-family="Times New Roman" font-size="12" fill="#475569" text-anchor="end">0.30g</text>
-    <text x="90" y="75" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#0D9488" text-anchor="end">SDS = 0.312g</text>
+    <text x="90" y="214" font-family="Times New Roman" font-size="11" fill="#475569" text-anchor="end">0.00</text>
+    <text x="90" y="160" font-family="Times New Roman" font-size="11" fill="#475569" text-anchor="end">0.10g</text>
+    <text x="90" y="110" font-family="Times New Roman" font-size="11" fill="#475569" text-anchor="end">0.20g</text>
+    <text x="90" y="65" font-family="Times New Roman" font-size="11" font-weight="bold" fill="#0D9488" text-anchor="end">SDS = 0.312g</text>
 
     <!-- Grid lines -->
-    <line x1="100" y1="210" x2="840" y2="210" stroke="#F1F5F9" stroke-width="1"/>
-    <line x1="100" y1="150" x2="840" y2="150" stroke="#F1F5F9" stroke-width="1"/>
-    <line x1="100" y1="83" x2="840" y2="83" stroke="#E2E8F0" stroke-dasharray="4,4" stroke-width="1.5"/>
+    <line x1="100" y1="160" x2="840" y2="160" stroke="#F1F5F9" stroke-width="1"/>
+    <line x1="100" y1="110" x2="840" y2="110" stroke="#F1F5F9" stroke-width="1"/>
+    <line x1="100" y1="65" x2="840" y2="65" stroke="#E2E8F0" stroke-dasharray="4,4" stroke-width="1.5"/>
 
     <!-- X-Axis Labels -->
-    <text x="100" y="292" font-family="Times New Roman" font-size="12" fill="#475569" text-anchor="middle">0.0</text>
-    <text x="160" y="292" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#1E3A8A" text-anchor="middle">T0=0.10s</text>
-    <text x="406" y="292" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#1E3A8A" text-anchor="middle">Ts=0.51s</text>
-    <text x="436" y="315" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#DC2626" text-anchor="middle">T = 0.56s (Building Period)</text>
-    <text x="550" y="292" font-family="Times New Roman" font-size="12" fill="#475569" text-anchor="middle">1.0s</text>
-    <text x="700" y="292" font-family="Times New Roman" font-size="12" fill="#475569" text-anchor="middle">2.0s</text>
-    <text x="830" y="292" font-family="Times New Roman" font-size="12" fill="#475569" text-anchor="middle">3.0s</text>
+    <text x="100" y="228" font-family="Times New Roman" font-size="11" fill="#475569" text-anchor="middle">0.0</text>
+    <text x="160" y="228" font-family="Times New Roman" font-size="11" font-weight="bold" fill="#1E3A8A" text-anchor="middle">T0=0.10s</text>
+    <text x="406" y="228" font-family="Times New Roman" font-size="11" font-weight="bold" fill="#1E3A8A" text-anchor="middle">Ts=0.51s</text>
+    <text x="440" y="250" font-family="Times New Roman" font-size="11.5" font-weight="bold" fill="#DC2626" text-anchor="middle">T = 0.56s (Building)</text>
+    <text x="550" y="228" font-family="Times New Roman" font-size="11" fill="#475569" text-anchor="middle">1.0s</text>
+    <text x="700" y="228" font-family="Times New Roman" font-size="11" fill="#475569" text-anchor="middle">2.0s</text>
+    <text x="830" y="228" font-family="Times New Roman" font-size="11" fill="#475569" text-anchor="middle">3.0s</text>
 
     <!-- Spectrum Curve -->
-    <!-- (0, 0.125g: y=195) -> (0.10s, 0.312g: x=160, y=83) -> (0.51s, 0.312g: x=406, y=83) -> curve 0.160/T -->
-    <path d="M 100 195 L 160 83 L 406 83 C 480 120, 600 190, 830 230" fill="none" stroke="#0D9488" stroke-width="3.5"/>
+    <path d="M 100 150 L 160 65 L 406 65 C 480 95, 600 145, 830 180" fill="none" stroke="#0D9488" stroke-width="3"/>
     
     <!-- Building Fundamental Period Indicator -->
-    <line x1="436" y1="270" x2="436" y2="100" stroke="#DC2626" stroke-width="2" stroke-dasharray="4,4"/>
-    <circle cx="436" cy="100" r="5" fill="#DC2626"/>
-    <text x="448" y="96" font-family="Times New Roman" font-size="12.5" font-weight="bold" fill="#DC2626">Sa(0.56 s) = 0.285g · Cs = 0.0571</text>
-
-    <!-- Axis Titles -->
-    <text x="470" y="334" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#1E293B" text-anchor="middle">Period T (seconds)</text>
-    <text x="35" y="165" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#1E293B" text-anchor="middle" transform="rotate(-90 35 165)">Spectral Acceleration Sa (g)</text>
+    <line x1="436" y1="210" x2="436" y2="78" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <circle cx="436" cy="78" r="4" fill="#DC2626"/>
+    <text x="448" y="75" font-family="Times New Roman" font-size="11.5" font-weight="bold" fill="#DC2626">Sa(0.56 s) = 0.285g · Cs = 0.0571</text>
 
     <!-- Legend box -->
-    <rect x="560" y="55" width="270" height="70" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
-    <text x="575" y="75" font-family="Times New Roman" font-size="12" fill="#334155">Ss = 0.30g · S1 = 0.10g · Site Class D</text>
-    <text x="575" y="93" font-family="Times New Roman" font-size="12" fill="#334155">Fa = 1.56 · Fv = 2.40 · SDC C</text>
-    <text x="575" y="111" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#1E3A8A">Total Seismic Base Shear V = 652.2 kN</text>
+    <rect x="560" y="42" width="270" height="52" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="575" y="58" font-family="Times New Roman" font-size="10.5" fill="#334155">Ss = 0.30g · S1 = 0.10g · Site Class D</text>
+    <text x="575" y="73" font-family="Times New Roman" font-size="10.5" font-weight="bold" fill="#1E3A8A">Total Seismic Base Shear V = 652.2 kN</text>
   </svg>`;
 }
 
 function generateFramingPlanSvg(): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380">
-    <rect width="900" height="380" fill="#FFFFFF" rx="8" stroke="#E2E8F0" stroke-width="1.5"/>
-    <text x="450" y="28" font-family="Times New Roman" font-size="16" font-weight="bold" fill="#1E3A8A" text-anchor="middle">Plot 1020 Structural Framing Plan &amp; Load Path Schematic (Tabuk)</text>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280">
+    <rect width="900" height="280" fill="#FFFFFF" rx="8" stroke="#E2E8F0" stroke-width="1.5"/>
+    <text x="450" y="22" font-family="Times New Roman" font-size="14.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">Plot 1020 Structural Framing Plan &amp; Load Path Schematic (Tabuk)</text>
     
     <!-- Plot Boundary (32m x 25m) -->
-    <rect x="70" y="50" width="760" height="270" fill="#F8FAFC" stroke="#64748B" stroke-width="2" stroke-dasharray="6,4"/>
-    <text x="450" y="72" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#475569" text-anchor="middle">Plot 1020: 32.00 m (West-East) × 25.00 m (North-South) = 800.00 m² · Boundary Fence: 114.00 m</text>
-    
-    <!-- Setbacks notes -->
-    <text x="450" y="95" font-family="Times New Roman" font-size="11.5" fill="#64748B" text-anchor="middle">North Setback: 2.00 m (Plot 1019) · East Setback: 2.00 m (Walkway) · South: 2.00 m / 3.00 m (Plot 1021) · West: 7.80 m (Main Street)</text>
+    <rect x="70" y="38" width="760" height="200" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="450" y="54" font-family="Times New Roman" font-size="11" font-weight="bold" fill="#475569" text-anchor="middle">Plot 1020: 32.00 m × 25.00 m = 800.00 m² · Boundary Fence: 114.00 m · Balcony Projections: 21.00 m</text>
 
     <!-- Main Building Footprint (Ground 436.61 m²) -->
-    <rect x="170" y="110" width="560" height="190" fill="#EEF2F6" stroke="#1E3A8A" stroke-width="2.5" rx="4"/>
+    <rect x="170" y="68" width="560" height="140" fill="#EEF2F6" stroke="#1E3A8A" stroke-width="2" rx="4"/>
     
     <!-- Hidden Girders HB-1 (Horizontal Bands) -->
-    <rect x="170" y="135" width="560" height="14" fill="#CBD5E1" opacity="0.8"/>
-    <rect x="170" y="195" width="560" height="14" fill="#CBD5E1" opacity="0.8"/>
-    <rect x="170" y="255" width="560" height="14" fill="#CBD5E1" opacity="0.8"/>
+    <rect x="170" y="85" width="560" height="12" fill="#CBD5E1" opacity="0.85"/>
+    <rect x="170" y="132" width="560" height="12" fill="#CBD5E1" opacity="0.85"/>
+    <rect x="170" y="180" width="560" height="12" fill="#CBD5E1" opacity="0.85"/>
 
-    <!-- Rib Span Direction Arrows (One-Way Hollow Block Ribs @ 550 c/c) -->
-    <line x1="260" y1="155" x2="260" y2="190" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr-green)"/>
-    <line x1="380" y1="155" x2="380" y2="190" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr-green)"/>
-    <line x1="500" y1="155" x2="500" y2="190" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr-green)"/>
-    <line x1="620" y1="155" x2="620" y2="190" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr-green)"/>
-    <text x="450" y="177" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#0D9488" text-anchor="middle">One-Way 300 mm Ribbed Slab Joists (150 mm Ribs @ 550 mm c/c + EPS Hollow Blocks)</text>
+    <!-- Rib Span Direction Arrows -->
+    <line x1="260" y1="102" x2="260" y2="128" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr-green)"/>
+    <line x1="420" y1="102" x2="420" y2="128" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr-green)"/>
+    <line x1="580" y1="102" x2="580" y2="128" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr-green)"/>
+    <text x="450" y="118" font-family="Times New Roman" font-size="11" font-weight="bold" fill="#0D9488" text-anchor="middle">One-Way 300 mm Ribbed Slab Joists (150 mm Ribs @ 550 mm c/c + EPS Hollow Blocks)</text>
 
     <!-- Staircase & Elevator Core -->
-    <rect x="630" y="140" width="85" height="110" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
-    <text x="672" y="190" font-family="Times New Roman" font-size="11" font-weight="bold" fill="#92400E" text-anchor="middle">Staircase &amp;</text>
-    <text x="672" y="206" font-family="Times New Roman" font-size="11" font-weight="bold" fill="#92400E" text-anchor="middle">Elevator Core</text>
+    <rect x="635" y="88" width="80" height="85" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+    <text x="675" y="128" font-family="Times New Roman" font-size="10.5" font-weight="bold" fill="#92400E" text-anchor="middle">Stairs &amp; Core</text>
 
     <!-- Representative Columns (C1 Corner, C2 Edge, C3 Interior) -->
-    <!-- Top row -->
-    <rect x="175" y="115" width="16" height="12" fill="#1E3A8A"/><text x="183" y="112" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C1</text>
-    <rect x="350" y="115" width="20" height="12" fill="#1E3A8A"/><text x="360" y="112" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C2</text>
-    <rect x="530" y="115" width="20" height="12" fill="#1E3A8A"/><text x="540" y="112" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C2</text>
-    <rect x="705" y="115" width="16" height="12" fill="#1E3A8A"/><text x="713" y="112" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C1</text>
+    <rect x="175" y="72" width="14" height="10" fill="#1E3A8A"/><text x="182" y="70" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C1</text>
+    <rect x="350" y="72" width="18" height="10" fill="#1E3A8A"/><text x="359" y="70" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C2</text>
+    <rect x="530" y="72" width="18" height="10" fill="#1E3A8A"/><text x="539" y="70" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C2</text>
+    <rect x="705" y="72" width="14" height="10" fill="#1E3A8A"/><text x="712" y="70" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C1</text>
 
-    <!-- Middle row -->
-    <rect x="175" y="195" width="20" height="12" fill="#1E3A8A"/><text x="185" y="192" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C2</text>
-    <rect x="350" y="195" width="24" height="12" fill="#B91C1C"/><text x="362" y="192" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">C3 (Pu=1422kN)</text>
-    <rect x="530" y="195" width="24" height="12" fill="#B91C1C"/><text x="542" y="192" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">C3</text>
+    <rect x="175" y="132" width="18" height="10" fill="#1E3A8A"/><text x="184" y="130" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C2</text>
+    <rect x="350" y="132" width="22" height="10" fill="#B91C1C"/><text x="361" y="130" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">C3</text>
+    <rect x="530" y="132" width="22" height="10" fill="#B91C1C"/><text x="541" y="130" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">C3</text>
     
-    <!-- Bottom row -->
-    <rect x="175" y="280" width="16" height="12" fill="#1E3A8A"/><text x="183" y="305" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C1</text>
-    <rect x="350" y="280" width="20" height="12" fill="#1E3A8A"/><text x="360" y="305" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C2</text>
-    <rect x="530" y="280" width="20" height="12" fill="#1E3A8A"/><text x="540" y="305" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C2</text>
-    <rect x="705" y="280" width="16" height="12" fill="#1E3A8A"/><text x="713" y="305" font-family="Times New Roman" font-size="9.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C1</text>
+    <rect x="175" y="196" width="14" height="10" fill="#1E3A8A"/><text x="182" y="217" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C1</text>
+    <rect x="350" y="196" width="18" height="10" fill="#1E3A8A"/><text x="359" y="217" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C2</text>
+    <rect x="530" y="196" width="18" height="10" fill="#1E3A8A"/><text x="539" y="217" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C2</text>
+    <rect x="705" y="196" width="14" height="10" fill="#1E3A8A"/><text x="712" y="217" font-family="Times New Roman" font-size="8.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">C1</text>
 
     <!-- Legend bar at bottom -->
-    <rect x="100" y="335" width="700" height="32" rx="4" fill="#F1F5F9" stroke="#CBD5E1"/>
-    <text x="450" y="356" font-family="Times New Roman" font-size="12" fill="#334155" text-anchor="middle">■ Hidden Girders HB-1 (600×300 mm)   |   ■ C1: 300×450 mm   |   ■ C2: 300×600 mm   |   ■ C3: 300×700 mm   |   ■ Isolated Footings F1-F3</text>
+    <rect x="100" y="246" width="700" height="26" rx="4" fill="#F1F5F9" stroke="#CBD5E1"/>
+    <text x="450" y="263" font-family="Times New Roman" font-size="11" fill="#334155" text-anchor="middle">■ Hidden Girders HB-1 (600×300 mm)   |   ■ C1: 300×450 mm   |   ■ C2: 300×600 mm   |   ■ C3: 300×700 mm   |   ■ Footings F1-F3</text>
 
     <defs>
       <marker id="arr-green" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
@@ -420,53 +434,53 @@ function generateFramingPlanSvg(): string {
 }
 
 function generateCostChartSvg(): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340">
-    <rect width="900" height="340" fill="#FFFFFF" rx="8" stroke="#E2E8F0" stroke-width="1.5"/>
-    <text x="450" y="30" font-family="Times New Roman" font-size="16" font-weight="bold" fill="#1E3A8A" text-anchor="middle">Initial Turnkey CAPEX vs. 30-Year Life-Cycle Cost (Alternative 1 vs. Alternative 2)</text>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290">
+    <rect width="900" height="290" fill="#FFFFFF" rx="8" stroke="#E2E8F0" stroke-width="1.5"/>
+    <text x="450" y="25" font-family="Times New Roman" font-size="15" font-weight="bold" fill="#1E3A8A" text-anchor="middle">Initial Turnkey CAPEX vs. 30-Year Life-Cycle Cost (Alternative 1 vs. Alternative 2)</text>
     
     <!-- Savings Badge Header -->
-    <rect x="250" y="44" width="400" height="32" rx="16" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
-    <text x="450" y="65" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#047857" text-anchor="middle">★ Net 30-Year LCC Savings: SAR 165,853 (Alternative 1 Ribbed Slab) ★</text>
+    <rect x="250" y="38" width="400" height="28" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+    <text x="450" y="56" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#047857" text-anchor="middle">★ Net 30-Year LCC Savings: SAR 165,853 (Alternative 1 Ribbed Slab) ★</text>
 
     <!-- Grid / Baseline -->
-    <line x1="80" y1="280" x2="840" y2="280" stroke="#94A3B8" stroke-width="1.5"/>
+    <line x1="80" y1="235" x2="840" y2="235" stroke="#94A3B8" stroke-width="1.5"/>
 
     <!-- GROUP 1: INITIAL CAPEX -->
-    <text x="260" y="105" font-family="Times New Roman" font-size="14" font-weight="bold" fill="#1E293B" text-anchor="middle">Initial Turnkey CAPEX (SAR)</text>
+    <text x="260" y="88" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#1E293B" text-anchor="middle">Initial Turnkey CAPEX (SAR)</text>
     
     <!-- Alt 1 CAPEX Bar -->
-    <rect x="140" y="140" width="105" height="140" fill="#1E3A8A" rx="4"/>
-    <text x="192" y="132" font-family="Times New Roman" font-size="12.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle">1,661,489</text>
-    <text x="192" y="215" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Alt 1: Ribbed</text>
-    <text x="192" y="235" font-family="Times New Roman" font-size="11" fill="#E2E8F0" text-anchor="middle">(1,422 SAR/m²)</text>
+    <rect x="140" y="115" width="105" height="120" fill="#1E3A8A" rx="4"/>
+    <text x="192" y="108" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#1E3A8A" text-anchor="middle">1,661,489</text>
+    <text x="192" y="180" font-family="Times New Roman" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Alt 1: Ribbed</text>
+    <text x="192" y="198" font-family="Times New Roman" font-size="10.5" fill="#E2E8F0" text-anchor="middle">(1,422 SAR/m²)</text>
     
     <!-- Alt 2 CAPEX Bar -->
-    <rect x="270" y="129" width="105" height="151" fill="#64748B" rx="4"/>
-    <text x="322" y="122" font-family="Times New Roman" font-size="12.5" font-weight="bold" fill="#475569" text-anchor="middle">1,785,200</text>
-    <text x="322" y="215" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Alt 2: Flat Plate</text>
-    <text x="322" y="235" font-family="Times New Roman" font-size="11" fill="#E2E8F0" text-anchor="middle">(1,528 SAR/m²)</text>
+    <rect x="270" y="105" width="105" height="130" fill="#64748B" rx="4"/>
+    <text x="322" y="98" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#475569" text-anchor="middle">1,785,200</text>
+    <text x="322" y="180" font-family="Times New Roman" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Alt 2: Flat Plate</text>
+    <text x="322" y="198" font-family="Times New Roman" font-size="10.5" fill="#E2E8F0" text-anchor="middle">(1,528 SAR/m²)</text>
 
     <!-- Divider -->
-    <line x1="430" y1="95" x2="430" y2="295" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="4,4"/>
+    <line x1="430" y1="80" x2="430" y2="245" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4,4"/>
 
     <!-- GROUP 2: 30-YEAR LIFE-CYCLE COST (3% DISCOUNT) -->
-    <text x="640" y="105" font-family="Times New Roman" font-size="14" font-weight="bold" fill="#1E293B" text-anchor="middle">30-Year Life-Cycle Cost (3% Discount Rate)</text>
+    <text x="640" y="88" font-family="Times New Roman" font-size="13" font-weight="bold" fill="#1E293B" text-anchor="middle">30-Year Life-Cycle Cost (3% Discount Rate)</text>
     
     <!-- Alt 1 LCC Bar -->
-    <rect x="520" y="120" width="105" height="160" fill="#0D9488" rx="4"/>
-    <text x="572" y="112" font-family="Times New Roman" font-size="12.5" font-weight="bold" fill="#0D9488" text-anchor="middle">2,117,929</text>
-    <text x="572" y="205" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Alt 1: Ribbed</text>
-    <text x="572" y="225" font-family="Times New Roman" font-size="11" fill="#CCFBF1" text-anchor="middle">(Optimal LCC)</text>
+    <rect x="520" y="98" width="105" height="137" fill="#0D9488" rx="4"/>
+    <text x="572" y="90" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#0D9488" text-anchor="middle">2,117,929</text>
+    <text x="572" y="170" font-family="Times New Roman" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Alt 1: Ribbed</text>
+    <text x="572" y="188" font-family="Times New Roman" font-size="10.5" fill="#CCFBF1" text-anchor="middle">(Optimal LCC)</text>
 
     <!-- Alt 2 LCC Bar -->
-    <rect x="650" y="106" width="105" height="174" fill="#D97706" rx="4"/>
-    <text x="702" y="98" font-family="Times New Roman" font-size="12.5" font-weight="bold" fill="#D97706" text-anchor="middle">2,283,782</text>
-    <text x="702" y="205" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Alt 2: Flat Plate</text>
-    <text x="702" y="225" font-family="Times New Roman" font-size="11" fill="#FEF3C7" text-anchor="middle">(+165,853 Excess)</text>
+    <rect x="650" y="85" width="105" height="150" fill="#D97706" rx="4"/>
+    <text x="702" y="78" font-family="Times New Roman" font-size="12" font-weight="bold" fill="#D97706" text-anchor="middle">2,283,782</text>
+    <text x="702" y="170" font-family="Times New Roman" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Alt 2: Flat Plate</text>
+    <text x="702" y="188" font-family="Times New Roman" font-size="10.5" fill="#FEF3C7" text-anchor="middle">(+165,853 Excess)</text>
 
     <!-- Summary Box at bottom -->
-    <rect x="120" y="295" width="670" height="32" rx="4" fill="#F8FAFC" stroke="#CBD5E1"/>
-    <text x="455" y="316" font-family="Times New Roman" font-size="12" fill="#334155" text-anchor="middle">Alt 1 saves SAR 123,711 in initial CAPEX and SAR 165,853 over 30 years due to lightweight ribs and SBC 602 energy savings.</text>
+    <rect x="120" y="248" width="670" height="28" rx="4" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="455" y="266" font-family="Times New Roman" font-size="11" fill="#334155" text-anchor="middle">Alt 1 saves SAR 123,711 in initial CAPEX and SAR 165,853 over 30 years due to lightweight ribs and SBC 602 energy savings.</text>
   </svg>`;
 }
 
@@ -485,11 +499,11 @@ async function main() {
         children: [
           // Outer Cover Page (Template Page 1)
           svgImageParagraph(generateCrestSvg(), 340, 102),
-          new Paragraph({ spacing: { before: 140, after: 80 } }),
+          new Paragraph({ spacing: { before: 120, after: 60 } }),
           pH1('STRUCTURAL DESIGN, ANALYSIS AND LIFE-CYCLE COST OPTIMIZATION OF A FOUR-UNIT RESIDENTIAL BUILDING (PLOT 1020, AL-MASEEF 1, TABUK) ACCORDING TO SAUDI BUILDING CODE (SBC)'),
-          pBody('Graduation Project (CIVE 498) Report', { align: AlignmentType.CENTER, bold: true, spaceAfter: 160 }),
-          pBody('Presented to\nDepartment of Civil Engineering\nCollege of Engineering\nFahad Bin Sultan University', { align: AlignmentType.CENTER, spaceAfter: 160 }),
-          pBody('In Partial Fulfillment of the Requirements for Bachelor Degree in Civil Engineering', { align: AlignmentType.CENTER, italic: true, spaceAfter: 240 }),
+          pBody('Graduation Project (CIVE 498) Report', { align: AlignmentType.CENTER, bold: true, spaceAfter: 140 }),
+          pBody('Presented to\nDepartment of Civil Engineering\nCollege of Engineering\nFahad Bin Sultan University', { align: AlignmentType.CENTER, spaceAfter: 140 }),
+          pBody('In Partial Fulfillment of the Requirements for Bachelor Degree in Civil Engineering', { align: AlignmentType.CENTER, italic: true, spaceAfter: 200 }),
 
           buildTable(
             ['No.', 'Student Name', 'Student ID'],
@@ -498,16 +512,18 @@ async function main() {
               ['2.', 'Saud Khalid Al-Otaibi', '441001318'],
               ['3.', 'Faisal Nasser Al-Qahtani', '441001402'],
             ],
-            [15, 55, 30]
+            [15, 55, 30],
+            true,
+            70
           ),
-          new Paragraph({ spacing: { before: 140, after: 120 } }),
+          new Paragraph({ spacing: { before: 120, after: 100 } }),
           pBody('Project Advisor: Dr. Tariq Al-Harbi, Ph.D., PE', { align: AlignmentType.CENTER, bold: true }),
           pBody('Semester: Fall, 2026   |   Date: December 4, 2026', { align: AlignmentType.CENTER }),
 
           pageBreak(),
 
           // Inner Cover Page (Template Page 2)
-          new Paragraph({ spacing: { before: 2400, after: 200 } }),
+          new Paragraph({ spacing: { before: 2600, after: 200 } }),
           pH1('STRUCTURAL DESIGN, ANALYSIS AND LIFE-CYCLE COST OPTIMIZATION OF A FOUR-UNIT RESIDENTIAL BUILDING (PLOT 1020, AL-MASEEF 1, TABUK) ACCORDING TO SAUDI BUILDING CODE (SBC)'),
           new Paragraph({ spacing: { before: 400, after: 200 } }),
           pBody('Graduation Project', { align: AlignmentType.CENTER, bold: true, size: 26, spaceAfter: 200 }),
@@ -555,7 +571,7 @@ async function main() {
           ),
           pBody(
             'Keywords: Saudi Building Code (SBC 301/304/602), Ribbed Slab Optimization, ETABS/SAFE Finite Element Analysis, Tabuk Seismic Design, Life-Cycle Cost Analysis, Residential Building Engineering.',
-            { italic: true, spaceBefore: 120 }
+            { italic: true, spaceBefore: 80 }
           ),
 
           pageBreak(),
@@ -582,73 +598,73 @@ async function main() {
           pBody(
             'This is a formal confirmation that the project entitled "Structural Design, Analysis and Life-Cycle Cost Optimization of a Four-Unit Residential Building (Plot 1020, Al-Maseef 1, Tabuk)" is an original engineering capstone work, and all finite element structural analyses, code-compliance verifications, member proportioning, and life-cycle economic evaluations have been accomplished independently by the undersigned students under academic supervision.'
           ),
-          new Paragraph({ spacing: { before: 240, after: 120 } }),
+          new Paragraph({ spacing: { before: 200, after: 100 } }),
           pBody('Date: December 4, 2026', { bold: true }),
-          new Paragraph({ spacing: { before: 160, after: 120 } }),
+          new Paragraph({ spacing: { before: 140, after: 100 } }),
           pBody('Student Signatures:'),
-          pBody('1. Abdullah Mohammed Al-Balawi (ID: 441001245) — Signature: .....................................................', { spaceAfter: 160 }),
-          pBody('2. Saud Khalid Al-Otaibi (ID: 441001318) — Signature: .....................................................', { spaceAfter: 160 }),
-          pBody('3. Faisal Nasser Al-Qahtani (ID: 441001402) — Signature: .....................................................', { spaceAfter: 160 }),
+          pBody('1. Abdullah Mohammed Al-Balawi (ID: 441001245) — Signature: .....................................................', { spaceAfter: 140 }),
+          pBody('2. Saud Khalid Al-Otaibi (ID: 441001318) — Signature: .....................................................', { spaceAfter: 140 }),
+          pBody('3. Faisal Nasser Al-Qahtani (ID: 441001402) — Signature: .....................................................', { spaceAfter: 140 }),
 
           pageBreak(),
 
-          // Page iv: TABLE OF CONTENTS
+          // Page iv: TABLE OF CONTENTS (Single-spaced to fit exactly on 1 page)
           pH1('TABLE OF CONTENTS'),
-          pBody('ABSTRACT ............................................................................................................................................ i'),
-          pBody('ACKNOWLEDGEMENT ................................................................................................................................ ii'),
-          pBody('STATEMENT ............................................................................................................................................ iii'),
-          pBody('LIST OF FIGURES ...................................................................................................................................... v'),
-          pBody('LIST OF TABLES .................................................................................................................................     vi'),
-          pBody('CHAPTER 1: INTRODUCTION .................................................................................................................        1'),
-          pBody('   1.1 Problem Statement .................................................................................................................           1'),
-          pBody('   1.2 Project Objectives ............................................................................................................................... 1'),
-          pBody('   1.3 Scope of Work .................................................................................................................................   1'),
-          pBody('CHAPTER 2: LITERATURE REVIEW ................................................................................................................. 2'),
-          pBody('CHAPTER 3: METHODOLOGY .................................................................................................................        3'),
-          pBody('   3.1 Design Approach ................................................................................................................................. 3'),
-          pBody('   3.2 Application of Engineering Tools and Techniques .................................................................................   3'),
-          pBody('CHAPTER 4: RESULTS AND DISCUSSION .................................................................................................    4'),
-          pBody('   4.1 Consideration of Alternatives (Ribbed vs. Flat Plate) .................................................................          4'),
-          pBody('   4.2 Design Iterations (Ribbed Slab Optimization) .................................................................................     4'),
-          pBody('   4.3 Global, Cultural, Social, and Environmental Impact Analysis .................................................................   4'),
-          pBody('   4.4 Health, Safety, and Welfare Considerations .................................................................................            4'),
-          pBody('   4.5 Economic Analysis (CAPEX & 30-Yr LCC) .................................................................................         4'),
-          pBody('CHAPTER 5: CONCLUSION AND FUTURE WORK .................................................................................        7'),
-          pBody('   5.1 Conclusions .................................................................................................................................      7'),
-          pBody('   5.2 Future Recommendations .................................................................................................................  7'),
-          pBody('REFERENCES .............................................................................................................................................. 8'),
-          pBody('APPENDIX .................................................................................................................................................. 9'),
-          pBody('   Appendix A: Detailed Structural Calculations & SBC 301 Seismic Analysis .................................                   10'),
-          pBody('   Appendix B: Architectural Program, Site Coordinates & Opening Schedules .................................             13'),
-          pBody('   Appendix C: Bill of Quantities (BOQ) & 30-Year Life-Cycle Cost Worksheets .................................             15'),
+          pTocLine('ABSTRACT', 'i', true),
+          pTocLine('ACKNOWLEDGEMENT', 'ii', true),
+          pTocLine('STATEMENT', 'iii', true),
+          pTocLine('LIST OF FIGURES', 'v', true),
+          pTocLine('LIST OF TABLES', 'vi', true),
+          pTocLine('CHAPTER 1: INTRODUCTION', '1', true),
+          pTocLine('   1.1 Problem Statement', '1'),
+          pTocLine('   1.2 Project Objectives', '1'),
+          pTocLine('   1.3 Scope of Work', '1'),
+          pTocLine('CHAPTER 2: LITERATURE REVIEW', '2', true),
+          pTocLine('CHAPTER 3: METHODOLOGY', '3', true),
+          pTocLine('   3.1 Design Approach', '3'),
+          pTocLine('   3.2 Application of Engineering Tools and Techniques', '3'),
+          pTocLine('CHAPTER 4: RESULTS AND DISCUSSION', '4', true),
+          pTocLine('   4.1 Consideration of Alternatives (Ribbed vs. Flat Plate)', '4'),
+          pTocLine('   4.2 Design Iterations (Ribbed Slab Optimization)', '4'),
+          pTocLine('   4.3 Global, Cultural, Social, and Environmental Impact Analysis', '4'),
+          pTocLine('   4.4 Health, Safety, and Welfare Considerations', '4'),
+          pTocLine('   4.5 Economic Analysis (CAPEX & 30-Yr LCC)', '4'),
+          pTocLine('CHAPTER 5: CONCLUSION AND FUTURE WORK', '7', true),
+          pTocLine('   5.1 Conclusions', '7'),
+          pTocLine('   5.2 Future Recommendations', '7'),
+          pTocLine('REFERENCES', '8', true),
+          pTocLine('APPENDIX', '9', true),
+          pTocLine('   Appendix A: Detailed Structural Calculations & SBC 301 Seismic Analysis', '10'),
+          pTocLine('   Appendix B: Architectural Program, Site Coordinates & Opening Schedules', '13'),
+          pTocLine('   Appendix C: Bill of Quantities (BOQ) & 30-Year Life-Cycle Cost Worksheets', '15'),
 
           pageBreak(),
 
           // Page v: LIST OF FIGURES
           pH1('LIST OF FIGURES'),
-          pBody('Figure 1: 3-Phase Engineering Methodology Workflow Diagram .................................................................   1'),
-          pBody('Figure 2: SBC 301 Design Response Spectrum Curve for Tabuk (Site Class D, SDC C) .................................       2'),
-          pBody('Figure 3: Plot 1020 Typical Structural Framing Plan and Load Path Schematic .................................                 3'),
-          pBody('Figure 4: Initial CAPEX vs. 30-Year Life-Cycle Cost Comparison (Alternative 1 vs. Alternative 2) ....................         5'),
+          pTocLine('Figure 1: 3-Phase Engineering Methodology Workflow Diagram', '1'),
+          pTocLine('Figure 2: SBC 301 Design Response Spectrum Curve for Tabuk (Site Class D, SDC C)', '2'),
+          pTocLine('Figure 3: Plot 1020 Typical Structural Framing Plan and Load Path Schematic', '3'),
+          pTocLine('Figure 4: Initial CAPEX vs. 30-Year Life-Cycle Cost Comparison (Alternative 1 vs. Alternative 2)', '5'),
 
           pageBreak(),
 
           // Page vi: LIST OF TABLES
           pH1('LIST OF TABLES'),
-          pBody('Table 1: Architectural Area Schedule and Floor Elevations (Plot 1020) .................................................           2'),
-          pBody('Table 2: Design Summary of Alternative Structural Slab Systems (Alternative 1 vs. Alternative 2) ...................     3'),
-          pBody('Table 3: Summary of Concrete Volumes and Steel Reinforcement Weights .................................................        5'),
-          pBody('Table 4: Summary of Initial Construction Costs (CAPEX) for Plot 1020, Tabuk ...............................................     6'),
-          pBody('Table 5: 30-Year Life-Cycle Cost (LCC) Analysis across Real Discount Rates (2%, 3%, 5%) .............................     6'),
-          pBody('Table A.1: SBC 301 Gravity Load Parameters and Load Combinations .........................................................        10'),
-          pBody('Table A.2: SBC 301 Equivalent Lateral Force Parameters and Vertical Story Shear Distribution .................          11'),
-          pBody('Table A.3: Critical Ribbed Slab, Hidden Girder, and Column (C1–C3) Reinforcement Summary ....................         11'),
-          pBody('Table A.4: Isolated Pad Footing (F1–F3) Bearing, Punching Shear, and Flexural Schedule ..............................         12'),
-          pBody('Table B.1: Site Coordinates (UTM/WGS84) and Municipal Boundary Setbacks (Plot 1020) ...............................        13'),
-          pBody('Table B.2: Architectural Area Schedule, Floor Elevations, and Section Assembly Layers ..............................         13'),
-          pBody('Table B.3: Complete Door (D1–D6) and Window (W1–W6) Schedules from Blueprints .................................         14'),
-          pBody('Table C.1: Elemental Bill of Quantities (BOQ) and Construction Cost Estimate (SAR) .....................................         15'),
-          pBody('Table C.2: 30-Year Life-Cycle Cost Sensitivity across Real Discount Rates (2%, 3%, 5%) .................................      16'),
+          pTocLine('Table 1: Architectural Area Schedule and Floor Elevations (Plot 1020)', '2'),
+          pTocLine('Table 2: Design Summary of Alternative Structural Slab Systems (Alternative 1 vs. Alternative 2)', '3'),
+          pTocLine('Table 3: Summary of Concrete Volumes and Steel Reinforcement Weights', '5'),
+          pTocLine('Table 4: Summary of Initial Construction Costs (CAPEX) for Plot 1020, Tabuk', '6'),
+          pTocLine('Table 5: 30-Year Life-Cycle Cost (LCC) Analysis across Real Discount Rates (2%, 3%, 5%)', '6'),
+          pTocLine('Table A.1: SBC 301 Gravity Load Parameters and Load Combinations', '10'),
+          pTocLine('Table A.2: SBC 301 Equivalent Lateral Force Parameters and Vertical Story Shear Distribution', '11'),
+          pTocLine('Table A.3: Critical Ribbed Slab, Hidden Girder, and Column (C1–C3) Reinforcement Summary', '11'),
+          pTocLine('Table A.4: Isolated Pad Footing (F1–F3) Bearing, Punching Shear, and Flexural Schedule', '12'),
+          pTocLine('Table B.1: Site Coordinates (UTM/WGS84) and Municipal Boundary Setbacks (Plot 1020)', '13'),
+          pTocLine('Table B.2: Architectural Area Schedule, Floor Elevations, and Section Assembly Layers', '13'),
+          pTocLine('Table B.3: Complete Door (D1–D6) and Window (W1–W6) Schedules from Blueprints', '14'),
+          pTocLine('Table C.1: Elemental Bill of Quantities (BOQ) and Construction Cost Estimate (SAR)', '15'),
+          pTocLine('Table C.2: 30-Year Life-Cycle Cost Sensitivity across Real Discount Rates (2%, 3%, 5%)', '16'),
         ],
       },
 
@@ -700,25 +716,28 @@ async function main() {
           pH1('CHAPTER 1: INTRODUCTION'),
           pH2('1.1 Problem Statement'),
           pBody(
-            'The accelerated urban and demographic growth in Tabuk, Kingdom of Saudi Arabia, necessitates structurally safe, durable, and cost-effective multi-family housing. Modern structural engineering mandates full compliance with the Saudi Building Code (SBC), ensuring life safety under severe gravity and seismic actions while optimizing material efficiency and energy consumption.'
+            'Urban and demographic expansion in Tabuk, Saudi Arabia, necessitates structurally sound, durable, and cost-effective multi-family housing. Modern structural engineering mandates full compliance with the Saudi Building Code (SBC), ensuring life safety under severe gravity and seismic actions while optimizing material efficiency and energy consumption.',
+            { spaceAfter: 80, line: 280 }
           ),
           pBody(
-            'This capstone project addresses the comprehensive structural engineering design, finite element modeling, and life-cycle cost optimization of a four-unit residential building located on Plot No. 1020 in the Al-Maseef 1 district of Tabuk (Total Land Area: 800.00 m², Total Built-Up Area: 1,168.25 m², Maximum Building Height: 11.30 m). The architectural blueprints, prepared by Al-Otaibi Engineering Consultancy (License No. 3303), feature variable column grid bays (up to 7.00 m × 5.00 m), cantilevered balconies (21.00 linear m), an external Mashab annex (27.70 m²), and a boundary fence (114.00 m). The core engineering challenge lies in selecting an optimal floor framing system that safely resists SBC 301 gravity and seismic forces (SDC C) while minimizing initial capital cost and 30-year operational energy expenses.'
+            'This capstone project addresses the comprehensive structural engineering design, finite element modeling, and life-cycle cost optimization of a four-unit residential building on Plot No. 1020, Al-Maseef 1, Tabuk (Land Area: 800.00 m², Built-Up Area: 1,168.25 m², Maximum Height: 11.30 m). The architectural plans, prepared by Al-Otaibi Engineering Consultancy (License 3303), feature variable column grid bays (up to 7.00 m × 5.00 m), cantilevered balconies (21.00 m), an external Mashab annex (27.70 m²), and a boundary fence (114.00 m). The core challenge is designing a structural system that safely resists SBC 301 gravity and seismic forces (SDC C) while minimizing initial capital expenditure and 30-year lifecycle expenses.',
+            { spaceAfter: 80, line: 280 }
           ),
 
           pH2('1.2 Project Objectives'),
-          pBody('The SMART objectives formulated for this graduation project are:'),
-          pBody('1. Perform comprehensive gravity and seismic load evaluations in strict accordance with SBC 301, calculating design base shear V = 652.2 kN for total seismic weight W = 11,422 kN in Tabuk (SDC C).'),
-          pBody('2. Construct rigorous 3D finite element models in ETABS and SAFE to analyze lateral drift, diaphragm behavior, and member internal force distributions.'),
-          pBody('3. Conduct comparative structural evaluation of two floor framing alternatives (300 mm Ribbed Slab vs. 200 mm Flat Plate Slab) with respect to strength, deflection, and constructability.'),
-          pBody('4. Produce fully compliant reinforcement detailing schedules for slabs, hidden girders (HB-1), columns (C1–C3), footings (F1–F3), tie beams, and stairs according to SBC 304.'),
-          pBody('5. Formulate an elemental Bill of Quantities (BOQ) and execute a 30-year life-cycle cost (LCC) analysis under SBC 602, confirming optimal economic performance.'),
+          pBody('The SMART objectives formulated for this graduation project are:', { spaceAfter: 40, line: 260 }),
+          pBody('1. Perform gravity and seismic load evaluations per SBC 301, calculating design base shear V = 652.2 kN for total seismic weight W = 11,422 kN in Tabuk (SDC C).', { spaceAfter: 30, line: 250 }),
+          pBody('2. Construct 3D finite element models in ETABS and SAFE to analyze lateral drift, diaphragm behavior, and member internal force distributions.', { spaceAfter: 30, line: 250 }),
+          pBody('3. Conduct comparative structural evaluation of two floor framing alternatives (300 mm Ribbed Slab vs. 200 mm Flat Plate Slab) with respect to safety, deflection, and constructability.', { spaceAfter: 30, line: 250 }),
+          pBody('4. Produce compliant reinforcement detailing schedules for slabs, hidden girders (HB-1), columns (C1–C3), footings (F1–F3), tie beams, and stairs according to SBC 304.', { spaceAfter: 30, line: 250 }),
+          pBody('5. Formulate an elemental BOQ and execute a 30-year life-cycle cost (LCC) analysis under SBC 602, confirming optimal economic performance.', { spaceAfter: 60, line: 250 }),
 
           pH2('1.3 Scope of Work'),
           pBody(
-            'The project scope encompasses all phases of structural engineering design, from architectural plan interpretation and load path formulation to 3D finite element simulation, structural sizing, code validation, and life-cycle costing. Architectural finishes, MEP duct details, and exterior civil utilities outside the boundary fence are excluded.'
+            'The project scope encompasses all phases of structural engineering design, from architectural plan interpretation and load path formulation to 3D finite element simulation, structural sizing, code validation, and life-cycle costing. Architectural finishes, MEP duct details, and civil utilities outside the fence are excluded.',
+            { spaceAfter: 60, line: 270 }
           ),
-          svgImageParagraph(generateWorkflowSvg(), 460, 130, 1600),
+          svgImageParagraph(generateWorkflowSvg(), 440, 110, 1600),
           pCaption('Figure 1: 3-Phase Engineering Methodology Workflow Diagram.'),
 
           pageBreak(),
@@ -726,15 +745,14 @@ async function main() {
           // ==================== PAGE 2: CHAPTER 2: LITERATURE REVIEW ====================
           pH1('CHAPTER 2: LITERATURE REVIEW'),
           pBody(
-            'Structural design of contemporary buildings in Saudi Arabia is governed by the Saudi Building Code (SBC) framework. SBC 301 (General Structural Requirements and Minimum Design Loads) mandates that all buildings resist dead, live, wind, and earthquake loads. In Tabuk, mapped spectral parameters classify residential buildings under Seismic Design Category (SDC) C, requiring rigorous Equivalent Lateral Force (ELF) and dynamic modal response procedures.'
+            'Structural design in Saudi Arabia is governed by the Saudi Building Code (SBC). SBC 301 mandates that all buildings resist dead, live, wind, and seismic loads. Tabuk is classified under Seismic Design Category (SDC) C, requiring rigorous Equivalent Lateral Force (ELF) and dynamic modal response procedures.',
+            { spaceAfter: 60, line: 280 }
           ),
           pBody(
-            'SBC 304 (Structural Concrete) dictates strength design principles, load factors (1.2D + 1.6L, 1.2D + 1.0E + 1.0L), and capacity reduction factors (φ = 0.90 for flexure, φ = 0.75 for shear, φ = 0.65 for tied columns). SBC 602 (Energy Conservation Code) enforces strict thermal envelope resistance. Hollow-block ribbed slabs featuring expanded polystyrene (EPS) or lightweight blocks significantly reduce thermal transmittance (U-value) while slashing slab self-weight by over 20% compared to solid flat plates.'
+            'SBC 304 dictates strength design principles, load factors (1.2D + 1.6L, 1.2D + 1.0E + 1.0L), and capacity reduction factors (φ = 0.90 for flexure, φ = 0.75 for shear, φ = 0.65 for tied columns). SBC 602 enforces strict thermal envelope resistance. Hollow-block ribbed slabs featuring expanded polystyrene (EPS) inserts significantly reduce thermal transmittance (U-value) while slashing slab self-weight by over 20% compared to solid flat plates.',
+            { spaceAfter: 60, line: 280 }
           ),
-          pBody(
-            'Finite element analysis (FEA) implemented in ETABS and SAFE represents the international engineering standard for verifying diaphragm rigidities, punching shear, and cracking deflections under SBC 304 provisions.'
-          ),
-          svgImageParagraph(generateResponseSpectrumSvg(), 460, 140, 1600),
+          svgImageParagraph(generateResponseSpectrumSvg(), 440, 115, 1600),
           pCaption('Figure 2: SBC 301 Design Response Spectrum Curve for Tabuk (Site Class D, SDC C).'),
 
           buildTable(
@@ -748,7 +766,8 @@ async function main() {
               ['Total Built-Up Area', '4 Residential Units + Perimeter Fence (114 m)', '1,168.25 m²', 'Max Height 11.30 m', 'Complete SBC Compliant RC'],
             ],
             [20, 28, 16, 16, 20],
-            true
+            true,
+            50
           ),
           pCaption('Table 1: Architectural Area Schedule and Floor Elevations (Plot 1020).'),
 
@@ -758,9 +777,10 @@ async function main() {
           pH1('CHAPTER 3: METHODOLOGY'),
           pH2('3.1 Design Approach'),
           pBody(
-            'The methodology follows a systematic four-phase engineering approach: (1) Architectural translation from the approved blueprint set (Plot 1020, Al-Otaibi Consultancy License 3303); (2) Gravity and seismic load synthesis according to SBC 301; (3) 3D finite element simulation using ETABS and SAFE; and (4) Member reinforcement design, BOQ takeoff, and 30-year life-cycle cost assessment.'
+            'The methodology follows a systematic four-phase engineering approach: (1) Architectural translation from the approved blueprint set (Plot 1020, Al-Otaibi Consultancy License 3303); (2) Gravity and seismic load synthesis according to SBC 301; (3) 3D finite element simulation using ETABS and SAFE; and (4) Member reinforcement design, BOQ takeoff, and 30-year life-cycle cost assessment.',
+            { spaceAfter: 60, line: 280 }
           ),
-          svgImageParagraph(generateFramingPlanSvg(), 460, 145, 1600),
+          svgImageParagraph(generateFramingPlanSvg(), 440, 125, 1600),
           pCaption('Figure 3: Plot 1020 Typical Structural Framing Plan and Load Path Schematic.'),
 
           buildTable(
@@ -770,13 +790,15 @@ async function main() {
               ['Alternative 2', '200 mm Flat Plate Slab', '4.80 kN/m²', 'Moderate (Requires added roof insulation)', '1,785,200'],
             ],
             [22, 20, 16, 26, 16],
-            true
+            true,
+            50
           ),
           pCaption('Table 2: Design Summary of Alternative Structural Slab Systems (Alternative 1 vs. Alternative 2).'),
 
           pH2('3.2 Application of Engineering Tools and Techniques'),
           pBody(
-            'Modern computational tools were integrated into the design workflow: (1) ETABS v21 was used for 3D multi-story modeling, rigid floor diaphragm definition, dynamic modal extraction, and SBC 301 ELF seismic lateral force distribution; (2) SAFE v21 was deployed for finite element mesh modeling of the ribbed slabs and isolated foundation pads, verifying flexural moments, two-way punching shear, and cracking deflections; (3) AutoCAD 2024 was utilized for preparing structural framing plans and reinforcement detailing; and (4) Python computational scripts verified discount rate sensitivity in the life-cycle cost model.'
+            'Modern computational tools were integrated into the design workflow: (1) ETABS v21 was used for 3D multi-story modeling, rigid floor diaphragm definition, dynamic modal extraction, and SBC 301 ELF seismic lateral force distribution; (2) SAFE v21 was deployed for finite element mesh modeling of the ribbed slabs and isolated foundation pads, verifying flexural moments, two-way punching shear, and cracking deflections; (3) AutoCAD 2024 was utilized for preparing structural framing plans and reinforcement detailing; and (4) Python computational scripts verified discount rate sensitivity in the life-cycle cost model.',
+            { spaceAfter: 80, line: 280 }
           ),
 
           pageBreak(),
@@ -785,36 +807,42 @@ async function main() {
           pH1('CHAPTER 4: RESULTS AND DISCUSSION'),
           pH2('4.1 Consideration of Alternatives (Ribbed vs. Flat Plate)'),
           pBody(
-            'In strict compliance with university capstone requirements, exactly two structural framing alternatives were investigated for Plot 1020: Alternative 1 (300 mm One-Way Hollow-Block Ribbed Slab with lightweight EPS blocks) and Alternative 2 (200 mm Two-Way Solid Flat Plate Slab). As documented in Table 2, Alternative 1 generates a slab dead load of 3.80 kN/m² compared to 4.80 kN/m² for Alternative 2—a 20.8% dead load reduction. This lighter mass reduces seismic inertia forces (V = 652.2 kN vs. 780.4 kN) and column axial loads, eliminating punching shear vulnerability and reducing foundation concrete volumes.'
+            'In strict compliance with university capstone requirements, exactly two structural framing alternatives were investigated for Plot 1020: Alternative 1 (300 mm One-Way Hollow-Block Ribbed Slab with lightweight EPS blocks) and Alternative 2 (200 mm Two-Way Solid Flat Plate Slab). As documented in Table 2, Alternative 1 generates a slab dead load of 3.80 kN/m² compared to 4.80 kN/m² for Alternative 2—a 20.8% dead load reduction. This lighter mass reduces seismic inertia forces (V = 652.2 kN vs. 780.4 kN) and column axial loads, eliminating punching shear vulnerability and reducing foundation concrete volumes.',
+            { spaceAfter: 80, line: 290 }
           ),
 
           pH2('4.2 Design Iterations (Ribbed Slab Optimization)'),
           pBody(
-            'Design iterations were conducted exclusively for the selected system (Alternative 1: 300 mm Ribbed Slab). An initial preliminary iteration employing a 250 mm ribbed slab (h = 250 mm, bw = 120 mm) resulted in mid-span long-term deflections of 18.4 mm under critical 7.00 m bay spans, exceeding the SBC 304 allowable limit of L/480 = 14.6 mm. In the finalized iteration, depth was increased to 300 mm (bw = 150 mm, rib spacing s = 550 mm, topping slab tf = 70 mm). This configuration reduced computed deflections to 11.2 mm (L/625), comfortably satisfying serviceability criteria while optimizing steel utilization to 46.0 kg/m².'
+            'Design iterations were conducted exclusively for the selected system (Alternative 1: 300 mm Ribbed Slab). An initial preliminary iteration employing a 250 mm ribbed slab (h = 250 mm, bw = 120 mm) resulted in mid-span long-term deflections of 18.4 mm under critical 7.00 m bay spans, exceeding the SBC 304 allowable limit of L/480 = 14.6 mm. In the finalized iteration, depth was increased to 300 mm (bw = 150 mm, rib spacing s = 550 mm, topping slab tf = 70 mm). This configuration reduced computed deflections to 11.2 mm (L/625), comfortably satisfying serviceability criteria while optimizing steel utilization to 46.0 kg/m².',
+            { spaceAfter: 80, line: 290 }
           ),
 
           pH2('4.3 Global, Cultural, Social, and Environmental Impact Analysis'),
           pBody(
-            'The project provides safe, comfortable, and acoustically insulated housing for four families in Tabuk, harmonizing with regional cultural preferences through dedicated Majlis reception halls and privacy separation. Environmentally, the lightweight ribbed slab system achieves significant embodied carbon savings by curbing ready-mix cement production, and its high thermal resistance reduces HVAC electrical cooling loads, directly contributing to the sustainability objectives of Saudi Vision 2030.'
+            'The project provides safe, comfortable, and acoustically insulated housing for four families in Tabuk, harmonizing with regional cultural preferences through dedicated Majlis reception halls and privacy separation. Environmentally, the lightweight ribbed slab system achieves significant embodied carbon savings by curbing ready-mix cement production, and its high thermal resistance reduces HVAC electrical cooling loads, directly contributing to the sustainability objectives of Saudi Vision 2030.',
+            { spaceAfter: 80, line: 290 }
           ),
 
           pH2('4.4 Health, Safety, and Welfare Considerations'),
           pBody(
-            'Public health and safety governed every engineering decision. Concrete cover depths (40 mm for beams and columns, 50 mm for footings, 25 mm for slabs) comply with SBC 304 environmental exposure and SBC 801 fire endurance ratings. Staircases feature 300 mm treads, 150 mm risers, and unobstructed egress widths. Structural redundancy ensures ductile energy dissipation under earthquake ground motions without brittle failure.'
+            'Public health and safety governed every engineering decision. Concrete cover depths (40 mm for beams and columns, 50 mm for footings, 25 mm for slabs) comply with SBC 304 environmental exposure and SBC 801 fire endurance ratings. Staircases feature 300 mm treads, 150 mm risers, and unobstructed egress widths. Structural redundancy ensures ductile energy dissipation under earthquake ground motions without brittle failure.',
+            { spaceAfter: 80, line: 290 }
           ),
 
           pH2('4.5 Economic Analysis (CAPEX & 30-Yr LCC)'),
           pBody(
-            'A comprehensive economic evaluation was conducted comparing the turnkey initial capital expenditure (CAPEX) and the 30-year life-cycle cost (LCC) of Alternative 1 and Alternative 2. Figure 4 and Tables 3, 4, and 5 present the definitive quantitative findings.'
+            'A comprehensive economic evaluation was conducted comparing the turnkey initial capital expenditure (CAPEX) and the 30-year life-cycle cost (LCC) of Alternative 1 and Alternative 2. Figure 4 and Tables 3, 4, and 5 present the definitive quantitative findings.',
+            { spaceAfter: 80, line: 290 }
           ),
 
           pageBreak(),
 
           // ==================== PAGE 5: CHAPTER 4: RESULTS (Figure 4 & Table 3) ====================
-          svgImageParagraph(generateCostChartSvg(), 460, 160, 1600),
+          svgImageParagraph(generateCostChartSvg(), 450, 135, 1600),
           pCaption('Figure 4: Initial CAPEX vs. 30-Year Life-Cycle Cost Comparison (Alternative 1 vs. Alternative 2).'),
           pBody(
-            'The life-cycle economic assessment demonstrates that Alternative 1 (Ribbed Slab) offers overwhelming economic advantages over Alternative 2 (Flat Plate). The lower initial self-weight reduces foundation and column sizes, yielding an initial CAPEX savings of SAR 123,711. Over a 30-year operational horizon, the superior thermal resistance of the hollow blocks cuts cooling power consumption by an estimated 14%, accumulating SAR 165,853 in discounted life-cycle cost savings at a 3.0% real discount rate.'
+            'The life-cycle economic assessment demonstrates that Alternative 1 (Ribbed Slab) offers overwhelming economic advantages over Alternative 2 (Flat Plate). The lower initial self-weight reduces foundation and column sizes, yielding an initial CAPEX savings of SAR 123,711. Over a 30-year operational horizon, the superior thermal resistance of the hollow blocks cuts cooling power consumption by an estimated 14%, accumulating SAR 165,853 in discounted life-cycle cost savings at a 3.0% real discount rate.',
+            { spaceAfter: 80, line: 290 }
           ),
 
           buildTable(
@@ -826,11 +854,13 @@ async function main() {
               ['Formwork & Scaffolding', 'm²', '1,168.25 m²', '350 m²', '1,518.25 m²'],
             ],
             [22, 12, 22, 22, 22],
-            true
+            true,
+            60
           ),
           pCaption('Table 3: Summary of Concrete Volumes and Steel Reinforcement Weights.'),
           pBody(
-            'The total concrete takeoff of 445 m³ and steel rebar mass of 62.2 Tons reflect an exceptionally lean, high-efficiency structural design. The steel reinforcement index of 46.0 kg/m² falls squarely within optimal Saudi commercial residential benchmarks.'
+            'The total concrete takeoff of 445 m³ and steel rebar mass of 62.2 Tons reflect an exceptionally lean, high-efficiency structural design. The steel reinforcement index of 46.0 kg/m² falls squarely within optimal Saudi commercial residential benchmarks.',
+            { spaceAfter: 80, line: 290 }
           ),
 
           pageBreak(),
@@ -854,7 +884,8 @@ async function main() {
               ['Total Turnkey CAPEX (Plot 1020)', '1,168.25 m²', 'SAR 1,422 / m²', 'SAR 1,661,489', '100.00%'],
             ],
             [32, 14, 16, 20, 18],
-            true
+            true,
+            50
           ),
           pCaption('Table 4: Summary of Initial Construction Costs (CAPEX) for Plot 1020, Tabuk.'),
 
@@ -866,11 +897,13 @@ async function main() {
               ['5.0% Real Discount (PWF 15.37)', 'SAR 2,048,557', 'SAR 2,202,546', 'SAR 153,989 Saved'],
             ],
             [32, 22, 22, 24],
-            true
+            true,
+            60
           ),
           pCaption('Table 5: 30-Year Life-Cycle Cost (LCC) Analysis across Real Discount Rates (2%, 3%, 5%).'),
           pBody(
-            'The sensitivity analysis in Table 5 proves that across all discount rates, Alternative 1 preserves substantial life-cycle savings (between SAR 153,989 and SAR 173,673), cementing the 300 mm hollow-block ribbed slab as the definitively superior engineering and economic choice.'
+            'The sensitivity analysis in Table 5 proves that across all discount rates, Alternative 1 preserves substantial life-cycle savings (between SAR 153,989 and SAR 173,673), cementing the 300 mm hollow-block ribbed slab as the definitively superior engineering and economic choice.',
+            { spaceAfter: 60, line: 280 }
           ),
 
           pageBreak(),
@@ -935,7 +968,8 @@ async function main() {
               ['Total Factored Floor Load (wu)', '8.30 kN/m²', '1.2D + 1.6L', '12.02 kN/m² (Service: 8.30 kN/m²)'],
             ],
             [28, 20, 20, 32],
-            true
+            true,
+            60
           ),
           pCaption('Table A.1: SBC 301 Gravity Load Parameters and Load Combinations.'),
 
@@ -983,7 +1017,8 @@ async function main() {
               ['Total Superstructure', '—', '11,422 kN', '84,209 kN·m', '652.2 kN', '—'],
             ],
             [28, 12, 16, 16, 14, 14],
-            true
+            true,
+            60
           ),
           pCaption('Table A.2: SBC 301 Equivalent Lateral Force Parameters and Vertical Story Shear Distribution.'),
 
@@ -1003,7 +1038,9 @@ async function main() {
               ['Column C2 (Edge)', '300 × 600 mm', '19.2 m² / 3 flr', '1,123 kN', '8 Ø16 mm (ρ = 1.00%)', 'Ø10 @ 200 (150 Lo)', 'φPn=2,286 kN (49% util.)'],
               ['Column C3 (Interior)', '300 × 700 mm', '26.8 m² / 3 flr', '1,422 kN', '10 Ø16 mm (ρ = 1.00%)', 'Ø10 @ 200 (150 Lo)', 'φPn=2,667 kN (53% util.)'],
             ],
-            [15, 16, 14, 13, 16, 13, 13]
+            [15, 16, 14, 13, 16, 13, 13],
+            true,
+            60
           ),
           pCaption('Table A.3: Critical Ribbed Slab, Hidden Girder, and Column (C1–C3) Reinforcement Summary.'),
 
@@ -1021,7 +1058,9 @@ async function main() {
               ['F2 (for C2)', '814 kN', '1,123 kN', '2.20 × 2.10 m', '550 mm (d=475)', 'Vu = 875 ≤ φVc = 2,535 kN', 'Ø14 @ 150 mm B.W.'],
               ['F3 (for C3)', '1,030 kN', '1,422 kN', '2.50 × 2.30 m', '650 mm (d=575)', 'Vu = 1,148 ≤ φVc = 3,429 kN', 'Ø16 @ 150 mm B.W.'],
             ],
-            [13, 13, 13, 14, 15, 18, 14]
+            [13, 13, 13, 14, 15, 18, 14],
+            true,
+            60
           ),
           pCaption('Table A.4: Isolated Pad Footing (F1–F3) Bearing, Punching Shear, and Flexural Schedule.'),
           pBody(
@@ -1048,7 +1087,9 @@ async function main() {
               ['9177384', '28.44047540° N', '36.53424204° E', 'South', 'Plot No. 1021', '2.00 m / 3.00 m'],
               ['9177385', '28.44025626° N', '36.53418191° E', 'West', '20.00 m Main Street', '7.80 m'],
             ],
-            [13, 18, 18, 13, 21, 17]
+            [13, 18, 18, 13, 21, 17],
+            true,
+            60
           ),
           pCaption('Table B.1: Site Coordinates (UTM/WGS84) and Municipal Boundary Setbacks (Plot 1020).'),
 
@@ -1063,7 +1104,8 @@ async function main() {
               ['Total Built-Up Area', '1,168.25 m²', 'FAR = 1.46', 'Max Height 11.30 m', '4 Residential Units + Mashab'],
             ],
             [23, 16, 17, 17, 27],
-            true
+            true,
+            60
           ),
           pCaption('Table B.2: Architectural Area Schedule, Floor Elevations, and Section Assembly Layers.'),
 
@@ -1086,7 +1128,9 @@ async function main() {
               ['W-5', '1.40 × 0.60 m', 'Sill 2.00 m', '7', 'Penthouse/Stair clerestory double-glazed aluminum window'],
               ['W-6', '0.60 × 0.60 m', 'Sill 2.00 m', '2', 'Penthouse service double-glazed aluminum window'],
             ],
-            [10, 18, 16, 8, 48]
+            [10, 18, 16, 8, 48],
+            true,
+            50
           ),
           pCaption('Table B.3: Complete Door (D1–D6) and Window (W1–W6) Schedules from Blueprints (Facade RAL 9002, 8008, 1024).'),
           pBody(
@@ -1119,7 +1163,8 @@ async function main() {
               ['TOTAL', 'Total Estimated Turnkey Construction Cost (CAPEX — Plot 1020)', '—', '1,168.25 m²', '1,422 / m²', 'SAR 1,661,489'],
             ],
             [10, 40, 10, 12, 13, 15],
-            true
+            true,
+            50
           ),
           pCaption('Table C.1: Elemental Bill of Quantities (BOQ) and Construction Cost Estimate (SAR).'),
 
@@ -1137,7 +1182,8 @@ async function main() {
               ['5.0% Real Discount Rate', '15.37', 'SAR 2,048,557', 'SAR 2,202,546', 'SAR 153,989 Saved'],
             ],
             [26, 12, 21, 21, 20],
-            false
+            false,
+            60
           ),
           pCaption('Table C.2: 30-Year Life-Cycle Cost Sensitivity across Real Discount Rates (2%, 3%, 5%).'),
           pBody(
@@ -1152,10 +1198,26 @@ async function main() {
   if (!fs.existsSync(outDir)) {
     fs.mkdirSync(outDir, { recursive: true });
   }
-  const outPath = path.join(outDir, 'CIVE498_Graduation_Project_Report_Tabuk_Plot1020.docx');
+  const docxPath = path.join(outDir, 'CIVE498_Graduation_Project_Report_Tabuk_Plot1020.docx');
+  const pdfPath = path.join(outDir, 'CIVE498_Graduation_Project_Report_Tabuk_Plot1020.pdf');
+
   const buf = await Packer.toBuffer(doc);
-  fs.writeFileSync(outPath, buf);
-  console.log(`Generated ${outPath} (${buf.length} bytes)`);
+  fs.writeFileSync(docxPath, buf);
+  console.log(`Generated ${docxPath} (${buf.length} bytes)`);
+
+  // Convert to high-fidelity PDF via headless LibreOffice
+  console.log('Converting DOCX to PDF using LibreOffice...');
+  try {
+    execSync(`soffice --headless --convert-to pdf --outdir "${outDir}" "${docxPath}"`, {
+      stdio: 'inherit',
+    });
+    if (fs.existsSync(pdfPath)) {
+      const pdfStat = fs.statSync(pdfPath);
+      console.log(`Successfully generated ${pdfPath} (${pdfStat.size} bytes)`);
+    }
+  } catch (err) {
+    console.error('Error during LibreOffice PDF conversion:', err);
+  }
 }
 
 main().catch((err) => {
