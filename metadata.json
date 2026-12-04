@@ -1,0 +1,6 @@
+{
+  "name": "CIVE 498 Structural Design & Graduation Report — Tabuk Plot 1020",
+  "description": "Complete Civil Engineering Graduation Project (CIVE 498) report, SBC 301/304 structural design calculations, cost analysis, and Word/PDF export for the four-unit residential building on Plot 1020, Al-Maseef 1, Tabuk.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

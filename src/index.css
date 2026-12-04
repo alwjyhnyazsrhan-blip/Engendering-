@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --font-report: "Times New Roman", Times, Georgia, serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F8F7F4;
+    color: #1C1917;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Official FBSU CIVE 498 Academic Manuscript Typography */
+.academic-sheet {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 12pt;
+  line-height: 1.55;
+  color: #111111;
+}
+
+.academic-sheet p {
+  font-size: 12pt;
+  line-height: 1.55;
+  text-align: justify;
+  margin-bottom: 0.75rem;
+}
+
+.academic-sheet h1 {
+  font-size: 15pt;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.15rem;
+  color: #000000;
+}
+
+.academic-sheet h2 {
+  font-size: 13pt;
+  font-weight: 700;
+  margin-top: 1.25rem;
+  margin-bottom: 0.55rem;
+  color: #000000;
+}
+
+.academic-sheet h3 {
+  font-size: 12pt;
+  font-weight: 700;
+  margin-top: 0.9rem;
+  margin-bottom: 0.4rem;
+  color: #000000;
+}
+
+.academic-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5pt;
+  font-variant-numeric: tabular-nums;
+  margin: 0.9rem 0 1.15rem;
+}
+
+.academic-sheet th,
+.academic-sheet td {
+  border: 1px solid #374151;
+  padding: 5px 8px;
+  vertical-align: top;
+}
+
+.academic-sheet th {
+  background-color: #F3F4F6;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* Print Layout for PDF Export */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 20mm 20mm 20mm 22mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .report-page-card {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: auto !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .report-page-card:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
